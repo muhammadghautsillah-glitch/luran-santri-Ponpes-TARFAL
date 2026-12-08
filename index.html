@@ -1,0 +1,2970 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#047857">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kas Haflah">
+    <title>Kas Imtihan & Haflah Akhirussanah</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+
+        /* Styling khusus cetak kuitansi */
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #modal-receipt,
+            #modal-receipt * {
+                visibility: visible !important;
+            }
+            #modal-receipt {
+                position: fixed !important;
+                inset: 0 !important;
+                background: #ffffff !important;
+                display: flex !important;
+                align-items: flex-start !important;
+                justify-content: center !important;
+                padding: 16px !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="pb-24 md:pb-10 min-h-screen bg-slate-50 text-slate-800">
+
+    <!-- Header Utama -->
+    <header class="bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-800 text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-5xl mx-auto px-4 py-3.5">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0 shadow-inner">
+                        <i data-lucide="book-open-check" class="w-6 h-6"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-medium text-amber-300 tracking-wider uppercase flex items-center gap-1.5 flex-wrap">
+                            <span id="role-badge" class="px-2 py-0.5 rounded-md bg-white/15 text-amber-200 font-bold text-[10px]">MODE PUBLIK</span>
+                            <span id="cloud-status-badge" class="px-2 py-0.5 rounded-md bg-amber-500/25 text-amber-100 font-semibold text-[10px] flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Mode Simulasi / Lokal
+                            </span>
+                            <span id="header-nominal-badge" class="px-2 py-0.5 rounded-md bg-emerald-950/50 text-emerald-100 font-semibold text-[10px]">Rp 100.000/santri</span>
+                            <span id="header-budget-badge" class="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200 font-semibold text-[10px]">Anggaran Rp 40.000.000</span>
+                        </p>
+                        <h1 id="header-event-name" class="text-base md:text-xl font-bold leading-tight text-white truncate mt-0.5">
+                            Imtihan &amp; Haflah Akhirussanah
+                        </h1>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="btn-auth-toggle" onclick="handleAuthToggle()" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-bold shadow-sm flex items-center gap-1.5 active:scale-95 transition">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span id="btn-auth-text">Login Bendahara</span>
+                    </button>
+                    <button onclick="openCloudConfigModal()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-white border border-white/10" title="Koneksi Firebase Cloud / Vercel">
+                        <i data-lucide="cloud" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="openSettingsModal()" class="admin-only hidden p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-white border border-white/10" title="Pengaturan Acara, Anggaran, Nominal &amp; PIN">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigasi Desktop (Top Tabs) -->
+    <nav class="hidden md:block bg-white border-b border-slate-200 sticky top-[76px] z-20">
+        <div class="max-w-5xl mx-auto px-4 flex items-center justify-between">
+            <div class="flex space-x-1">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-desktop px-3.5 py-3.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 flex items-center gap-2 transition">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Ringkasan
+                </button>
+                <button onclick="switchTab('santri')" data-tab="santri" class="nav-btn-desktop px-3.5 py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition">
+                    <i data-lucide="users" class="w-4 h-4"></i> Santri (<span id="nav-santri-count">84</span>)
+                </button>
+                <button onclick="switchTab('alumni')" data-tab="alumni" class="nav-btn-desktop px-3.5 py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition">
+                    <i data-lucide="graduation-cap" class="w-4 h-4"></i> Alumni (<span id="nav-alumni-count">0</span>)
+                </button>
+                <button onclick="switchTab('pengeluaran')" data-tab="pengeluaran" class="nav-btn-desktop px-3.5 py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition">
+                    <i data-lucide="wallet" class="w-4 h-4"></i> Kas Keluar
+                </button>
+                <button onclick="switchTab('laporan')" data-tab="laporan" class="nav-btn-desktop px-3.5 py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Laporan &amp; APK
+                </button>
+            </div>
+            <div class="admin-only hidden flex items-center gap-2 my-2">
+                <button onclick="openAlumniModal()" class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-xl shadow-sm flex items-center gap-1.5 transition active:scale-95">
+                    <i data-lucide="graduation-cap" class="w-4 h-4"></i> + Alumni
+                </button>
+                <button onclick="openSantriModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm flex items-center gap-1.5 transition active:scale-95">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i> + Santri
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Konten Utama -->
+    <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="tab-content fade-in space-y-5">
+            <!-- Banner Total Dana Masuk & Anggaran Rp 40.000.000 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Dana Masuk (Santri + Alumni)</span>
+                            <span id="dash-budget-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Anggaran: Rp 40.000.000</span>
+                        </div>
+                        <div class="flex items-baseline gap-2 mt-1 flex-wrap">
+                            <h2 id="dash-dana-masuk" class="text-3xl md:text-4xl font-bold text-emerald-700">Rp 0</h2>
+                            <span id="dash-persentase-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0% Anggaran</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Santri: <strong id="dash-santri-masuk" class="text-slate-700">Rp 0</strong> (target iuran santri <span id="dash-target-iuran">Rp 0</span>) &bull;
+                            Alumni: <strong id="dash-alumni-masuk-inline" class="text-amber-700">Rp 0</strong>
+                        </p>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Sisa kebutuhan anggaran acara: <strong id="dash-sisa-anggaran" class="text-slate-800">Rp 40.000.000</strong> dari <span id="dash-total-anggaran-text" class="font-semibold text-slate-700">Rp 40.000.000</span>
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="switchTab('santri')" class="flex-1 md:flex-none px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm flex items-center justify-center gap-2 transition active:scale-95">
+                            <i data-lucide="users" class="w-4 h-4"></i> <span id="dash-cta-santri">Cek Santri</span>
+                        </button>
+                        <button onclick="switchTab('alumni')" class="flex-1 md:flex-none px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-xl shadow-sm flex items-center justify-center gap-2 transition active:scale-95">
+                            <i data-lucide="graduation-cap" class="w-4 h-4"></i> <span>Iuran Alumni</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Bar Pencapaian Anggaran Rp 40.000.000 -->
+                <div class="w-full bg-slate-100 h-3.5 rounded-full overflow-hidden p-0.5 border border-slate-200/60">
+                    <div id="dash-progress-bar" class="bg-gradient-to-r from-emerald-500 to-emerald-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] font-medium text-slate-500 mt-2 flex-wrap gap-1">
+                    <span id="dash-lunas-count">0 Santri Lunas</span>
+                    <span id="dash-cicil-count">0 Santri Cicilan</span>
+                    <span id="dash-belum-count">0 Belum Bayar</span>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Statistik -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500">Partisipasi Alumni</span>
+                        <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <p id="dash-alumni-total" class="text-xl md:text-2xl font-bold text-amber-700">Rp 0</p>
+                    <p id="dash-alumni-count-text" class="text-[11px] text-slate-400 mt-1">0 alumni terdaftar</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500">Tunggakan Santri</span>
+                        <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <p id="dash-tunggakan" class="text-xl md:text-2xl font-bold text-rose-600">Rp 0</p>
+                    <p id="dash-total-santri-text" class="text-[11px] text-slate-400 mt-1">Dari 84 santri aktif</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500">Kas Keluar Panitia</span>
+                        <div class="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <p id="dash-pengeluaran" class="text-xl md:text-2xl font-bold text-orange-600">Rp 0</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Belanja kebutuhan acara</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500">Saldo Bersih Kas</span>
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="wallet" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <p id="dash-saldo-bersih" class="text-xl md:text-2xl font-bold text-emerald-700">Rp 0</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Total masuk dikurangi keluar</p>
+                </div>
+            </div>
+
+            <!-- Rekap Per Kelas, Rekap Alumni Per Wilayah & Transaksi Terakhir -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i data-lucide="layers" class="w-4 h-4 text-emerald-600"></i> Rekap Iuran Santri / Kelas
+                        </h3>
+                    </div>
+                    <div id="dash-kelas-summary" class="space-y-3"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-amber-600"></i> Rekap Alumni Per Wilayah
+                        </h3>
+                        <button onclick="switchTab('alumni')" class="text-xs font-semibold text-amber-600 hover:underline">Detail</button>
+                    </div>
+                    <div id="dash-alumni-summary" class="space-y-3"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i data-lucide="history" class="w-4 h-4 text-emerald-600"></i> Pembayaran Terbaru
+                        </h3>
+                    </div>
+                    <div id="dash-recent-payments" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: DATA SANTRI & IURAN ==================== -->
+        <section id="tab-santri" class="tab-content hidden fade-in space-y-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-santri" oninput="renderSantriList()" placeholder="Cari nama santri, blok, atau catatan (misal: Uang)..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="filter-kelas" onchange="renderSantriList()" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="ALL">Semua Kelas</option>
+                        </select>
+                        <select id="filter-blok" onchange="renderSantriList()" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="ALL">Semua Blok</option>
+                            <option value="Blok Tonggoh">Blok Tonggoh</option>
+                            <option value="Blok Tengah">Blok Tengah</option>
+                            <option value="Blok Lebak">Blok Lebak</option>
+                            <option value="Luar Blok">Luar Blok</option>
+                        </select>
+                        <button onclick="openBulkImportModal()" class="admin-only hidden px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition shrink-0" title="Import Banyak Nama Santri">
+                            <i data-lucide="list-plus" class="w-4 h-4"></i> <span class="hidden sm:inline">Import</span>
+                        </button>
+                        <button onclick="openSantriModal()" class="admin-only hidden px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold flex items-center gap-1.5 transition shrink-0 shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i> <span>Tambah</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Status Pills -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                    <button onclick="setStatusFilter('ALL')" data-status="ALL" class="status-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white transition whitespace-nowrap">
+                        Semua (<span id="count-all">0</span>)
+                    </button>
+                    <button onclick="setStatusFilter('LUNAS')" data-status="LUNAS" class="status-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
+                        Lunas (<span id="count-lunas">0</span>)
+                    </button>
+                    <button onclick="setStatusFilter('CICILAN')" data-status="CICILAN" class="status-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
+                        Cicilan (<span id="count-cicilan">0</span>)
+                    </button>
+                    <button onclick="setStatusFilter('BELUM')" data-status="BELUM" class="status-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
+                        Belum Bayar (<span id="count-belum">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <div id="santri-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- ==================== TAB 3: DATA ALUMNI PER WILAYAH ==================== -->
+        <section id="tab-alumni" class="tab-content hidden fade-in space-y-4">
+            <div class="bg-gradient-to-r from-amber-500 to-amber-600 rounded-2xl p-5 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-100 flex items-center gap-1.5">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i> Iuran &amp; Partisipasi Alumni
+                    </span>
+                    <h2 id="alumni-total-banner" class="text-2xl md:text-3xl font-bold mt-1">Rp 0</h2>
+                    <p id="alumni-sub-banner" class="text-xs text-amber-100 mt-0.5">Terkumpul dari 0 alumni di 5 wilayah</p>
+                </div>
+                <div class="admin-only hidden flex flex-wrap gap-2">
+                    <button onclick="openBulkAlumniModal()" class="px-3.5 py-2.5 bg-white/20 hover:bg-white/30 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition">
+                        <i data-lucide="list-plus" class="w-4 h-4"></i> Import Daftar Alumni
+                    </button>
+                    <button onclick="openAlumniModal()" class="px-4 py-2.5 bg-white text-amber-700 hover:bg-amber-50 text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 transition active:scale-95">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Alumni
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-alumni" oninput="renderAlumniList()" placeholder="Cari nama alumni, angkatan, atau alamat..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">
+                    </div>
+                    <select id="filter-alumni-status" onchange="renderAlumniList()" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="ALL">Semua Status</option>
+                        <option value="SUDAH">Sudah Berpartisipasi</option>
+                        <option value="BELUM">Belum Bayar</option>
+                    </select>
+                </div>
+
+                <!-- Pills 5 Wilayah Alumni -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                    <button onclick="setAlumniRegionFilter('ALL')" data-region="ALL" class="alumni-region-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-600 text-white transition whitespace-nowrap">
+                        Semua Wilayah (<span id="al-count-all">0</span>)
+                    </button>
+                    <button onclick="setAlumniRegionFilter('Alumni Kopeng Tonggoh')" data-region="Alumni Kopeng Tonggoh" class="alumni-region-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
+                        Kopeng Tonggoh (<span id="al-count-tonggoh">0</span>)
+                    </button>
+                    <button onclick="setAlumniRegionFilter('Alumni Kopeng Tengah')" data-region="Alumni Kopeng Tengah" class="alumni-region-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
+                        Kopeng Tengah (<span id="al-count-tengah">0</span>)
+                    </button>
+                    <button onclick="setAlumniRegionFilter('Alumni Kopeng Lebak')" data-region="Alumni Kopeng Lebak" class="alumni-region-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
+                        Kopeng Lebak (<span id="al-count-lebak">0</span>)
+                    </button>
+                    <button onclick="setAlumniRegionFilter('Alumni Luar Kopeng')" data-region="Alumni Luar Kopeng" class="alumni-region-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
+                        Luar Kopeng (<span id="al-count-luar">0</span>)
+                    </button>
+                    <button onclick="setAlumniRegionFilter('Alumni Kuningan')" data-region="Alumni Kuningan" class="alumni-region-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
+                        Kuningan (<span id="al-count-kuningan">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <div id="alumni-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- ==================== TAB 4: KAS KELUAR PANITIA ==================== -->
+        <section id="tab-pengeluaran" class="tab-content hidden fade-in space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Pengeluaran Panitia</span>
+                    <h2 id="exp-total-display" class="text-2xl md:text-3xl font-bold text-orange-600 mt-1">Rp 0</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Catatan belanja konsumsi, perlengkapan, kitab/hadiah, &amp; operasional acara</p>
+                </div>
+                <button onclick="openExpenseModal()" class="admin-only hidden px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-xl shadow-sm flex items-center justify-center gap-2 transition active:scale-95">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Catat Pengeluaran
+                </button>
+            </div>
+
+            <div id="expense-list-container" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== TAB 5: LAPORAN, BACKUP & APK ==================== -->
+        <section id="tab-laporan" class="tab-content hidden fade-in space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Ekspor CSV -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Ekspor Laporan Excel (CSV)</h3>
+                            <p class="text-xs text-slate-500 mt-1">Unduh rekap data pembayaran santri dan alumni lengkap dengan status dan nominal untuk LPJ panitia.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <button onclick="exportToCSV('santri')" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition shadow-sm">
+                            <i data-lucide="download" class="w-4 h-4"></i> CSV Santri
+                        </button>
+                        <button onclick="exportToCSV('alumni')" class="flex-1 py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition shadow-sm">
+                            <i data-lucide="download" class="w-4 h-4"></i> CSV Alumni
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Backup & Restore JSON -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="database-backup" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Backup &amp; Restore Data (JSON)</h3>
+                            <p class="text-xs text-slate-500 mt-1">Simpan cadangan seluruh data santri, alumni, cicilan, dan kas keluar ke file JSON atau pulihkan kembali.</p>
+                        </div>
+                    </div>
+                    <div class="admin-only hidden flex gap-2">
+                        <button onclick="backupJSON()" class="flex-1 py-2.5 px-3 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="save" class="w-4 h-4"></i> Backup
+                        </button>
+                        <label class="flex-1 py-2.5 px-3 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="upload" class="w-4 h-4"></i> Restore
+                            <input type="file" id="restore-json-input" accept=".json" onchange="restoreJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reset / Muat Ulang Data -->
+            <div class="admin-only hidden bg-white p-5 rounded-2xl border border-rose-200/80 shadow-sm space-y-3">
+                <h3 class="font-bold text-rose-700 text-sm flex items-center gap-2">
+                    <i data-lucide="shield-alert" class="w-4 h-4"></i> Kelola Ulang Dataset
+                </h3>
+                <p class="text-xs text-slate-500">Gunakan tombol di bawah jika ingin mengosongkan data untuk memulai dari nol atau memuat ulang 84 data santri beserta catatan 05-12-2026.</p>
+                <div class="flex flex-wrap gap-2.5">
+                    <button onclick="confirmClearAllData()" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i> Kosongkan Semua Data (Mulai Nol)
+                    </button>
+                    <button onclick="confirmLoadDummyData()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Muat Ulang Data 84 Santri &amp; Catatan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panduan Deploy Vercel & Bikin APK Android -->
+            <div class="bg-white p-5 rounded-2xl border border-emerald-200/80 shadow-sm space-y-2.5">
+                <h3 class="font-bold text-emerald-800 text-sm flex items-center gap-2">
+                    <i data-lucide="smartphone" class="w-4 h-4 text-emerald-600"></i> Cara Deploy ke Vercel &amp; Menjadikan APK Android
+                </h3>
+                <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-600 leading-relaxed">
+                    <li>Simpan kode ini sebagai <code>index.html</code> di dalam sebuah folder lalu upload ke <strong>Vercel</strong> hingga mendapatkan URL online.</li>
+                    <li>Hubungkan <strong>Firebase Firestore</strong> lewat tombol <strong>Awan (Cloud)</strong> di pojok kanan atas (atau isi <code>DEFAULT_VERCEL_CONFIG</code> di dalam kode) agar data tersinkronisasi <em>real-time</em> di banyak HP dengan kunci <strong>PIN Bendahara</strong> (default: <code>123456</code>).</li>
+                    <li><strong>Install di HP Android (PWA):</strong> Buka link Vercel di Chrome HP &rarr; klik menu titik tiga &rarr; pilih <strong>Tambahkan ke Layar Utama</strong>.</li>
+                    <li><strong>File .APK Mentah:</strong> Masukkan link Vercel Anda ke <strong>pwabuilder.com</strong> untuk mengemas aplikasi menjadi file <code>.apk</code> Android.</li>
+                </ol>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Khusus Mobile - 5 Menu) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-30 px-1.5 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+        <div class="grid grid-cols-5 gap-1">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-600 bg-emerald-50/70 transition">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold mt-1">Ringkasan</span>
+            </button>
+            <button onclick="switchTab('santri')" data-tab="santri" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-700 transition">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium mt-1">Santri</span>
+            </button>
+            <button onclick="switchTab('alumni')" data-tab="alumni" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-700 transition">
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium mt-1">Alumni</span>
+            </button>
+            <button onclick="switchTab('pengeluaran')" data-tab="pengeluaran" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-700 transition">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium mt-1">Kas Keluar</span>
+            </button>
+            <button onclick="switchTab('laporan')" data-tab="laporan" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-700 transition">
+                <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium mt-1">Laporan</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODAL-MODAL APLIKASI ==================== -->
+
+    <!-- 1. Modal Login PIN Bendahara -->
+    <div id="modal-pin" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i> Login Mode Bendahara
+                </h3>
+                <button onclick="closeModal('modal-pin')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="verifyPinLogin(event)" class="space-y-4 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Masukkan PIN Bendahara</label>
+                    <input type="password" id="pin-input" inputmode="numeric" required placeholder="PIN default: 123456" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-center text-lg font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                    <p class="text-[11px] text-slate-400 mt-1.5">PIN bawaan: <strong>123456</strong> (bisa diubah di menu Pengaturan setelah login).</p>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('modal-pin')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">Masuk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Modal Konfigurasi Firebase Cloud / Vercel -->
+    <div id="modal-cloud" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl fade-in my-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i data-lucide="cloud" class="w-5 h-5 text-emerald-600"></i> Koneksi Firebase Cloud (Real-Time)
+                </h3>
+                <button onclick="closeModal('modal-cloud')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveCloudConfig(event)" class="space-y-3.5 mt-4">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Tempelkan objek <code>firebaseConfig</code> (format JSON atau JavaScript) dari proyek Firebase Anda agar semua HP panitia dan wali santri tersinkronisasi secara <em>real-time</em>. Jika dikosongkan, aplikasi berjalan dalam mode simulasi/lokal yang aman.
+                </p>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Firebase Config</label>
+                    <textarea id="cloud-config-input" rows="7" placeholder='{\n  "apiKey": "...",\n  "authDomain": "...",\n  "projectId": "...",\n  "storageBucket": "...",\n  "messagingSenderId": "...",\n  "appId": "..."\n}' class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"></textarea>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="button" onclick="disconnectCloudConfig()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Gunakan Mode Lokal</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">Simpan &amp; Hubungkan Cloud</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Modal Pengaturan Acara, Anggaran, Nominal & PIN -->
+    <div id="modal-settings" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl fade-in my-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-slate-800 text-base">Pengaturan Kegiatan, Anggaran &amp; PIN</h3>
+                <button onclick="closeModal('modal-settings')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveSettings(event)" class="space-y-3.5 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Acara / Kegiatan *</label>
+                    <input type="text" id="set-event-name" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Anggaran Total Acara (Rp) *</label>
+                        <input type="number" id="set-budget" required min="100000" step="100000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Iuran Santri (Rp) *</label>
+                        <input type="number" id="set-nominal" required min="1000" step="1000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Bendahara / Panitia</label>
+                    <input type="text" id="set-treasurer" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                </div>
+                <div class="bg-emerald-50/80 border border-emerald-200/70 rounded-xl p-3">
+                    <label class="flex items-start gap-2 cursor-pointer text-xs text-emerald-900">
+                        <input type="checkbox" id="set-sync-lunas" checked class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+                        <span>Sesuaikan otomatis nominal pembayaran santri yang sudah berstatus <strong>LUNAS</strong> jika nominal standar diubah.</span>
+                    </label>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Bendahara Baru (Minimal 4 digit)</label>
+                    <input type="text" id="set-admin-pin" minlength="4" maxlength="12" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeModal('modal-settings')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">Simpan Pengaturan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Modal Tambah / Edit Santri -->
+    <div id="modal-santri" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 id="modal-santri-title" class="font-bold text-slate-800 text-base">Tambah Santri Baru</h3>
+                <button onclick="closeModal('modal-santri')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="form-santri" onsubmit="saveSantri(event)" class="space-y-3.5 mt-4">
+                <input type="hidden" id="santri-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Santri *</label>
+                    <input type="text" id="santri-nama" required placeholder="Contoh: Akhtar" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas *</label>
+                        <input type="text" id="santri-kelas" required list="kelas-suggestions" placeholder="Contoh: SP 1" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                        <datalist id="kelas-suggestions">
+                            <option value="SP 1">
+                            <option value="SP 2">
+                            <option value="ULA 1">
+                            <option value="ULA 2">
+                            <option value="ULA 3">
+                            <option value="WUSTHO 1">
+                            <option value="WUSTHO 2">
+                            <option value="WUSTHO 3">
+                        </datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Wilayah / Blok</label>
+                        <select id="santri-blok" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                            <option value="">-- Pilih Blok --</option>
+                            <option value="Blok Tonggoh">Blok Tonggoh</option>
+                            <option value="Blok Tengah">Blok Tengah</option>
+                            <option value="Blok Lebak">Blok Lebak</option>
+                            <option value="Luar Blok">Luar Blok</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Wali / Catatan</label>
+                        <input type="text" id="santri-wali" placeholder="Contoh: Uang / Bpk. Abdullah" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp Wali</label>
+                        <input type="tel" id="santri-wa" placeholder="081234567890" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                    </div>
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeModal('modal-santri')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. Modal Import Massal Santri -->
+    <div id="modal-bulk-santri" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-slate-800 text-base">Import Massal Nama Santri</h3>
+                <button onclick="closeModal('modal-bulk-santri')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="processBulkSantriImport(event)" class="space-y-3.5 mt-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas Tujuan *</label>
+                        <input type="text" id="bulk-santri-kelas" required list="kelas-suggestions" placeholder="Contoh: SP 1" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Wilayah / Blok</label>
+                        <select id="bulk-santri-blok" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="">-- Pilih Blok --</option>
+                            <option value="Blok Tonggoh">Blok Tonggoh</option>
+                            <option value="Blok Tengah">Blok Tengah</option>
+                            <option value="Blok Lebak">Blok Lebak</option>
+                            <option value="Luar Blok">Luar Blok</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Daftar Nama Santri (1 baris = 1 nama) *</label>
+                    <textarea id="bulk-santri-names" rows="6" required placeholder="Akhtar&#10;Amar&#10;Anwar" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeModal('modal-bulk-santri')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">Tambahkan Semua</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. Modal Tambah / Edit Alumni -->
+    <div id="modal-alumni" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 id="modal-alumni-title" class="font-bold text-slate-800 text-base">Tambah Data Alumni</h3>
+                <button onclick="closeModal('modal-alumni')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="form-alumni" onsubmit="saveAlumni(event)" class="space-y-3.5 mt-4">
+                <input type="hidden" id="alumni-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Alumni *</label>
+                    <input type="text" id="alumni-nama" required placeholder="Contoh: Kang Ahmad Fauzi" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Wilayah Alumni *</label>
+                    <select id="alumni-region" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white">
+                        <option value="Alumni Kopeng Tonggoh">Alumni Kopeng Tonggoh</option>
+                        <option value="Alumni Kopeng Tengah">Alumni Kopeng Tengah</option>
+                        <option value="Alumni Kopeng Lebak">Alumni Kopeng Lebak</option>
+                        <option value="Alumni Luar Kopeng">Alumni Luar Kopeng</option>
+                        <option value="Alumni Kuningan">Alumni Kuningan</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Target Iuran (Opsional)</label>
+                        <input type="number" id="alumni-target" min="0" step="5000" placeholder="0 = Sukarela" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp</label>
+                        <input type="tel" id="alumni-wa" placeholder="081234567890" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan / Angkatan / Domisili</label>
+                    <input type="text" id="alumni-note" placeholder="Contoh: Angkatan 2021 / Kuningan" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white">
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeModal('modal-alumni')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-xl shadow-sm transition">Simpan Alumni</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 7. Modal Import Massal Alumni -->
+    <div id="modal-bulk-alumni" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-slate-800 text-base">Import Daftar Alumni Per Wilayah</h3>
+                <button onclick="closeModal('modal-bulk-alumni')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="processBulkAlumniImport(event)" class="space-y-3.5 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Wilayah Alumni *</label>
+                    <select id="bulk-alumni-region" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="Alumni Kopeng Tonggoh">Alumni Kopeng Tonggoh</option>
+                        <option value="Alumni Kopeng Tengah">Alumni Kopeng Tengah</option>
+                        <option value="Alumni Kopeng Lebak">Alumni Kopeng Lebak</option>
+                        <option value="Alumni Luar Kopeng">Alumni Luar Kopeng</option>
+                        <option value="Alumni Kuningan">Alumni Kuningan</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Target Iuran Alumni (Rp) — 0 jika sukarela</label>
+                    <input type="number" id="bulk-alumni-target" value="0" min="0" step="5000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Daftar Nama Alumni (1 baris = 1 nama) *</label>
+                    <textarea id="bulk-alumni-names" rows="6" required placeholder="Kang Ujang&#10;Teh Siti&#10;Kang Deden" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeModal('modal-bulk-alumni')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-xl shadow-sm transition">Tambahkan Semua</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 8. Modal Input Pembayaran / Cicilan & Riwayat (Santri & Alumni) -->
+    <div id="modal-payment" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl fade-in my-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <span id="pay-entity-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">SANTRI</span>
+                    <h3 id="pay-santri-name" class="font-bold text-slate-800 text-base mt-1">Nama</h3>
+                    <p id="pay-santri-kelas" class="text-xs text-slate-500">Kelas / Wilayah</p>
+                </div>
+                <button onclick="closeModal('modal-payment')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3.5 mt-3.5 flex justify-between items-center">
+                <div>
+                    <span class="text-[11px] font-medium text-emerald-800 block">Sudah Dibayar</span>
+                    <strong id="pay-already-paid" class="text-base font-bold text-emerald-700">Rp 0</strong>
+                </div>
+                <div class="text-right" id="pay-remain-box">
+                    <span class="text-[11px] font-medium text-rose-700 block">Sisa Kekurangan</span>
+                    <strong id="pay-remaining" class="text-base font-bold text-rose-600">Rp 0</strong>
+                </div>
+            </div>
+
+            <form id="form-payment" onsubmit="submitPayment(event)" class="admin-only hidden space-y-3 mt-4">
+                <input type="hidden" id="pay-santri-id">
+                <input type="hidden" id="pay-entity-type" value="santri">
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-xs font-semibold text-slate-700">Nominal Bayar / Sumbangan (Rp) *</label>
+                        <button type="button" id="btn-fill-remain" onclick="fillRemainingAmount()" class="text-[11px] font-bold text-emerald-600 hover:underline">Lunasi Sisa Tagihan</button>
+                    </div>
+                    <input type="number" id="pay-amount" required min="1000" step="500" placeholder="Contoh: 50000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Bayar</label>
+                        <input type="date" id="pay-date" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Metode</label>
+                        <select id="pay-method" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Tunai">Tunai (Cash)</option>
+                            <option value="Transfer">Transfer Bank / E-Wallet</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan (Opsional)</label>
+                    <input type="text" id="pay-note" placeholder="Contoh: Blok Tonggoh / Cicilan ke-1" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> Simpan Pembayaran
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-slate-100">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Riwayat Pembayaran</h4>
+                <div id="pay-history-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 9. Modal Kuitansi Digital -->
+    <div id="modal-receipt" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl fade-in my-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-dashed border-slate-200 no-print">
+                <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                    <i data-lucide="receipt" class="w-4 h-4 text-emerald-600"></i> Kuitansi Digital
+                </h3>
+                <button onclick="closeModal('modal-receipt')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="receipt-printable" class="mt-3 text-slate-800">
+                <div class="text-center pb-3 border-b border-dashed border-slate-300">
+                    <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-700">Bukti Pembayaran Iuran</p>
+                    <h4 id="rec-event-name" class="font-bold text-sm text-slate-900 mt-0.5">Imtihan &amp; Haflah Akhirussanah</h4>
+                    <p id="rec-no" class="text-[11px] text-slate-400 mt-0.5">#INV-0001</p>
+                </div>
+
+                <div class="py-3.5 space-y-2 text-xs border-b border-dashed border-slate-300">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Tanggal Cetak</span>
+                        <span id="rec-date" class="font-medium text-slate-700">05 Des 2026</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span id="rec-person-label" class="text-slate-500">Nama Santri</span>
+                        <span id="rec-santri" class="font-bold text-slate-900 text-sm">Akhtar</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span id="rec-group-label" class="text-slate-500">Kelas / Blok</span>
+                        <span id="rec-kelas" class="font-medium text-slate-700">SP 1</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Keterangan</span>
+                        <span id="rec-wali" class="font-medium text-slate-700">-</span>
+                    </div>
+                </div>
+
+                <div class="py-3.5 space-y-2 text-xs border-b border-dashed border-slate-300">
+                    <div class="flex justify-between" id="rec-target-row">
+                        <span class="text-slate-500">Kewajiban Iuran</span>
+                        <span id="rec-target" class="font-medium text-slate-700">Rp 100.000</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="font-semibold text-slate-700">Total Sudah Dibayar</span>
+                        <span id="rec-paid" class="font-bold text-emerald-700">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between" id="rec-remain-row">
+                        <span class="text-slate-500">Sisa Kekurangan</span>
+                        <span id="rec-remain" class="font-semibold text-rose-600">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="pt-3.5 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Status</span>
+                        <span id="rec-status-badge" class="inline-block mt-0.5 px-2.5 py-0.5 rounded-md text-xs font-extrabold tracking-wide bg-rose-100 text-rose-700">BELUM BAYAR</span>
+                    </div>
+                    <div class="text-right text-[11px] text-slate-500">
+                        <span class="block">Penerima,</span>
+                        <strong id="rec-treasurer" class="text-slate-800">Panitia Haflah</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-3 border-t border-slate-100 flex gap-2 no-print">
+                <button onclick="window.print()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Cetak / PDF
+                </button>
+                <button id="rec-wa-btn" class="flex-1 py-2.5 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i> Kirim WA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 10. Modal Catat Pengeluaran Panitia -->
+    <div id="modal-expense" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-slate-800 text-base">Catat Kas Keluar Panitia</h3>
+                <button onclick="closeModal('modal-expense')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveExpense(event)" class="space-y-3.5 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Uraian Pengeluaran *</label>
+                    <input type="text" id="exp-title" required placeholder="Contoh: Konsumsi Rapat / Perlengkapan Acara" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp) *</label>
+                        <input type="number" id="exp-amount" required min="1000" step="500" placeholder="150000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal *</label>
+                        <input type="date" id="exp-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+                    <select id="exp-category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        <option value="Konsumsi">Konsumsi</option>
+                        <option value="Perlengkapan">Perlengkapan &amp; Dekorasi</option>
+                        <option value="Hadiah & Apresiasi">Hadiah &amp; Apresiasi</option>
+                        <option value="Administrasi & Cetak">Administrasi &amp; Cetak</option>
+                        <option value="Lain-lain">Lain-lain</option>
+                    </select>
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeModal('modal-expense')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">Batal</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">Simpan Kas Keluar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 11. Modal Konfirmasi Kustom (Pengganti confirm()) -->
+    <div id="modal-confirm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl fade-in">
+            <h3 id="confirm-title" class="font-bold text-slate-800 text-base">Konfirmasi</h3>
+            <p id="confirm-message" class="text-xs text-slate-600 mt-1.5 leading-relaxed">Apakah Anda yakin?</p>
+            <div class="mt-4 flex gap-2">
+                <button type="button" onclick="closeModal('modal-confirm')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Batal</button>
+                <button type="button" id="confirm-ok-btn" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl transition">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast-box" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+    <!-- Module Utama: Firebase Cloud + PWA + Logika Aplikasi -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            collection,
+            writeBatch
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // KONFIGURASI VERCEL / FIREBASE (BISA DIISI LANGSUNG DI SINI ATAU LEWAT MODAL AWAN)
+        // =========================================================================
+        const DEFAULT_VERCEL_CONFIG = null;
+        // Contoh pengisian:
+        // const DEFAULT_VERCEL_CONFIG = {
+        //     apiKey: "AIza...",
+        //     authDomain: "proyek-anda.firebaseapp.com",
+        //     projectId: "proyek-anda",
+        //     storageBucket: "proyek-anda.appspot.com",
+        //     messagingSenderId: "123456789",
+        //     appId: "1:123456789:web:abcdef"
+        // };
+
+        const CLOUD_CONFIG_STORAGE_KEY = 'haflah_vercel_firebase_config_v2';
+        const APP_NAMESPACE = typeof __app_id !== 'undefined' ? __app_id : 'imti-haflah-akhirussanah-1447h';
+        const DEFAULT_EVENT_BUDGET = 40000000;
+        const DEFAULT_NOMINAL_IURAN = 100000;
+        const DEFAULT_EVENT_NAME = 'Imtihan & Haflah Akhirussanah';
+
+        const ALUMNI_REGIONS = [
+            'Alumni Kopeng Tonggoh',
+            'Alumni Kopeng Tengah',
+            'Alumni Kopeng Lebak',
+            'Alumni Luar Kopeng',
+            'Alumni Kuningan'
+        ];
+
+        // State Utama Aplikasi
+        let appState = {
+            settings: {
+                eventName: DEFAULT_EVENT_NAME,
+                eventBudget: DEFAULT_EVENT_BUDGET,
+                nominalIuran: DEFAULT_NOMINAL_IURAN,
+                treasurerName: 'Panitia Haflah',
+                adminPin: '123456'
+            },
+            santri: [],
+            alumni: [],
+            expenses: []
+        };
+
+        let isAdminMode = false;
+        let isCloudConnected = false;
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribers = [];
+        let pendingConfirmCallback = null;
+
+        let currentStatusFilter = 'ALL';
+        let currentAlumniRegionFilter = 'ALL';
+        let activeTab = 'dashboard';
+        let activePaymentEntityId = null;
+        let activePaymentEntityType = 'santri';
+
+        // =========================================================================
+        // DATA 84 SANTRI TERBARU + CATATAN PEMBAYARAN (05-12-2026) + CATATAN "UANG"
+        // =========================================================================
+        function getDefaultDummyData() {
+            const noteDate = '2026-12-05';
+            const nominal = DEFAULT_NOMINAL_IURAN;
+
+            const rawClasses = [
+                {
+                    kelas: 'SP 1',
+                    names: [
+                        'Akhtar', 'Amar', 'Anwar', 'Arsyila', 'Aufa A', 'Aufa F',
+                        'Abil', 'Ayu', 'Felisya', 'Faqih', 'Irsyad', 'Keisya',
+                        'Khansa', 'Meka', 'Nadzira', 'Naziya', 'Qoyyim', 'Raisa',
+                        'Sani', 'Zea', 'Lubna', 'Darma', 'sabila'
+                    ]
+                },
+                {
+                    kelas: 'SP 2',
+                    names: [
+                        'Agni', 'Alika', 'Alwi', 'Aqila', 'Aqilah', 'Arwan',
+                        'Azka', 'Carisa', 'Diah', 'Faisal', 'Kahfi', 'Lala',
+                        'Qiya', 'Salman', 'Sana', 'Sania', 'Shidqi', 'Sultan',
+                        'Tama', 'Wita', 'Yumna'
+                    ]
+                },
+                {
+                    kelas: 'ULA 1',
+                    names: [
+                        'Aiko', 'Aira', 'Alya', 'Asila', 'Cila', 'Fabian',
+                        'Gibran', 'Indah', 'Nada', 'Risfa', 'Rosyad', 'Subhi'
+                    ]
+                },
+                {
+                    kelas: 'ULA 2',
+                    names: [
+                        'Asyra', 'Aisyah', 'Haifa', 'Najwa', 'Rosalia', 'Sheila',
+                        'Zidny', 'Zulfa'
+                    ]
+                },
+                {
+                    kelas: 'ULA 3',
+                    names: ['Alya', 'Cindy', 'Fahra', 'Haikal', 'Hana', 'Kamila']
+                },
+                {
+                    kelas: 'WUSTHO 1',
+                    names: ['Hafidz', 'Haris', 'Miky', 'Rifky']
+                },
+                {
+                    kelas: 'WUSTHO 2',
+                    names: ['Fadil', 'Zidan']
+                },
+                {
+                    kelas: 'WUSTHO 3',
+                    names: ['Aen', 'Anis', 'Gina', 'Lina', 'Lesti', 'Nida', 'Nizar', 'Tyah']
+                }
+            ];
+
+            // Pembayaran dari catatan bendahara (05-12-2026)
+            const paymentRecordsMap = {
+                // Blok Tonggoh:
+                // Rosyad (ocad), Diah (dia), Anwar, Lubna, Lala, Carisa, Subhi, Sani, Amar -> LUNAS (Rp 100.000)
+                // Alwi, Aufa A, Ayu -> CICILAN (Rp 50.000)
+                'ULA 1|Rosyad': { blok: 'Blok Tonggoh', amount: 100000, note: 'Catatan: ocad (Lunas Blok Tonggoh)' },
+                'SP 2|Diah':    { blok: 'Blok Tonggoh', amount: 100000, note: 'Catatan: dia (Lunas Blok Tonggoh)' },
+                'SP 1|Anwar':   { blok: 'Blok Tonggoh', amount: 100000, note: 'Lunas Blok Tonggoh' },
+                'SP 1|Lubna':   { blok: 'Blok Tonggoh', amount: 100000, note: 'Lunas Blok Tonggoh' },
+                'SP 2|Lala':    { blok: 'Blok Tonggoh', amount: 100000, note: 'Lunas Blok Tonggoh' },
+                'SP 2|Carisa':  { blok: 'Blok Tonggoh', amount: 100000, note: 'Lunas Blok Tonggoh' },
+                'ULA 1|Subhi':  { blok: 'Blok Tonggoh', amount: 100000, note: 'Lunas Blok Tonggoh' },
+                'SP 1|Sani':    { blok: 'Blok Tonggoh', amount: 100000, note: 'Lunas Blok Tonggoh' },
+                'SP 1|Amar':    { blok: 'Blok Tonggoh', amount: 100000, note: 'Lunas Blok Tonggoh' },
+                'SP 2|Alwi':    { blok: 'Blok Tonggoh', amount: 50000,  note: 'Cicilan Blok Tonggoh (alwi=50)' },
+                'SP 1|Aufa A':  { blok: 'Blok Tonggoh', amount: 50000,  note: 'Cicilan Blok Tonggoh (aufa=50)' },
+                'SP 1|Ayu':     { blok: 'Blok Tonggoh', amount: 50000,  note: 'Cicilan Blok Tonggoh (ayu=50.000)' },
+
+                // Blok Tengah:
+                // Aira, Kamila, Arwan -> LUNAS (Rp 100.000)
+                // Indah -> CICILAN (Rp 20.000); Aisyah -> CICILAN (Rp 50.000)
+                'ULA 1|Aira':   { blok: 'Blok Tengah', amount: 100000, note: 'Lunas Blok Tengah' },
+                'ULA 3|Kamila': { blok: 'Blok Tengah', amount: 100000, note: 'Lunas Blok Tengah' },
+                'SP 2|Arwan':   { blok: 'Blok Tengah', amount: 100000, note: 'Lunas Blok Tengah' },
+                'ULA 1|Indah':  { blok: 'Blok Tengah', amount: 20000,  note: 'Cicilan Blok Tengah (indah=20.00)' },
+                'ULA 2|Aisyah': { blok: 'Blok Tengah', amount: 50000,  note: 'Cicilan Blok Tengah (Aisyah=50.000)' }
+            };
+
+            // Catatan khusus "Uang": Haikal (ULA 3), Miky (WUSTHO 1), Aen (WUSTHO 3)
+            const specialNotesMap = {
+                'ULA 3|Haikal':    'Uang',
+                'WUSTHO 1|Miky':   'Uang',
+                'WUSTHO 3|Aen':    'Uang'
+            };
+
+            const santriList = [];
+            let idx = 1;
+
+            rawClasses.forEach(group => {
+                group.names.forEach(nama => {
+                    const key = `${group.kelas}|${nama}`;
+                    const rec = paymentRecordsMap[key];
+                    const id = 's_' + String(idx).padStart(3, '0');
+                    const payments = [];
+
+                    if (rec) {
+                        payments.push({
+                            id: 'p_' + id,
+                            amount: rec.amount,
+                            date: noteDate,
+                            method: 'Tunai',
+                            note: rec.note
+                        });
+                    }
+
+                    santriList.push({
+                        id,
+                        nama,
+                        kelas: group.kelas,
+                        blok: rec ? rec.blok : '',
+                        wali: specialNotesMap[key] || '',
+                        wa: '',
+                        payments,
+                        createdAt: 1733356800000 - idx
+                    });
+                    idx++;
+                });
+            });
+
+            return {
+                settings: {
+                    eventName: DEFAULT_EVENT_NAME,
+                    eventBudget: DEFAULT_EVENT_BUDGET,
+                    nominalIuran: nominal,
+                    treasurerName: 'Panitia Haflah',
+                    adminPin: '123456'
+                },
+                santri: santriList,
+                alumni: [],
+                expenses: []
+            };
+        }
+
+        // =========================================================================
+        // PWA MANIFEST & SERVICE WORKER SUPPORT (SINGLE-FILE SAFE)
+        // =========================================================================
+        function setupPWASupport() {
+            try {
+                const manifestData = {
+                    name: 'Kas Imtihan & Haflah Akhirussanah',
+                    short_name: 'Kas Haflah',
+                    description: 'Manajemen pembayaran iuran santri & alumni Imtihan dan Haflah Akhirussanah',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#f8fafc',
+                    theme_color: '#047857',
+                    icons: [
+                        {
+                            src: 'https://placehold.co/192x192/047857/fbbf24?text=HF',
+                            sizes: '192x192',
+                            type: 'image/png'
+                        },
+                        {
+                            src: 'https://placehold.co/512x512/047857/fbbf24?text=HAFLAH',
+                            sizes: '512x512',
+                            type: 'image/png'
+                        }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+                const manifestURL = URL.createObjectURL(manifestBlob);
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = manifestURL;
+                document.head.appendChild(link);
+
+                if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+                    const swCode = `
+                        const CACHE_NAME = 'kas-haflah-v2';
+                        self.addEventListener('install', (e) => {
+                            self.skipWaiting();
+                        });
+                        self.addEventListener('activate', (e) => {
+                            e.waitUntil(clients.claim());
+                        });
+                        self.addEventListener('fetch', (e) => {
+                            if (e.request.method !== 'GET') return;
+                            e.respondWith(
+                                fetch(e.request).catch(() => caches.match(e.request))
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swURL = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swURL).catch(() => {});
+                }
+            } catch (err) {
+                console.warn('PWA setup skipped:', err);
+            }
+        }
+
+        // =========================================================================
+        // KONEKSI FIREBASE CLOUD REAL-TIME + FALLBACK LOKAL / SIMULASI
+        // =========================================================================
+        function clearCloudListeners() {
+            unsubscribers.forEach(fn => {
+                try { if (typeof fn === 'function') fn(); } catch (_) {}
+            });
+            unsubscribers = [];
+        }
+
+        function resolveFirebaseConfig() {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+                } catch (_) {}
+            }
+            if (DEFAULT_VERCEL_CONFIG && DEFAULT_VERCEL_CONFIG.apiKey && DEFAULT_VERCEL_CONFIG.projectId) {
+                return DEFAULT_VERCEL_CONFIG;
+            }
+            try {
+                const saved = window.localStorage.getItem(CLOUD_CONFIG_STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+                }
+            } catch (_) {}
+            return null;
+        }
+
+        async function initAppStorage() {
+            const config = resolveFirebaseConfig();
+            if (!config) {
+                isCloudConnected = false;
+                updateCloudStatusUI(false);
+                appState = getDefaultDummyData();
+                refreshUI();
+                return;
+            }
+
+            try {
+                clearCloudListeners();
+                const app = initializeApp(config);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Autentikasi sebelum query Firestore
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) throw new Error('Autentikasi gagal');
+
+                isCloudConnected = true;
+                updateCloudStatusUI(true);
+
+                const santriColRef = collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'santri');
+                const settingsDocRef = doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'config', 'main');
+
+                // Seed otomatis 84 data santri jika koleksi santri masih kosong
+                const settingsSnap = await getDoc(settingsDocRef);
+                if (!settingsSnap.exists()) {
+                    const seed = getDefaultDummyData();
+                    await setDoc(settingsDocRef, seed.settings);
+                    const batch = writeBatch(db);
+                    seed.santri.forEach(s => {
+                        batch.set(doc(santriColRef, s.id), s);
+                    });
+                    await batch.commit();
+                }
+
+                setupRealtimeListeners();
+            } catch (err) {
+                console.error('Firebase fallback ke mode simulasi/lokal:', err);
+                isCloudConnected = false;
+                updateCloudStatusUI(false);
+                appState = getDefaultDummyData();
+                refreshUI();
+                showToast('Koneksi Cloud gagal; berjalan dalam mode simulasi/lokal', 'error');
+            }
+        }
+
+        function setupRealtimeListeners() {
+            if (!db || !currentUser) return;
+
+            const settingsDocRef = doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'config', 'main');
+            const santriColRef = collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'santri');
+            const alumniColRef = collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'alumni');
+            const expensesColRef = collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'expenses');
+
+            unsubscribers.push(
+                onSnapshot(settingsDocRef, (snap) => {
+                    if (snap.exists()) {
+                        appState.settings = {
+                            eventBudget: DEFAULT_EVENT_BUDGET,
+                            ...appState.settings,
+                            ...snap.data()
+                        };
+                        refreshUI();
+                    }
+                }, (err) => console.error('Settings snapshot error:', err)),
+
+                onSnapshot(santriColRef, (snapshot) => {
+                    const list = [];
+                    snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    appState.santri = list;
+                    refreshUI();
+                    if (activePaymentEntityType === 'santri' && activePaymentEntityId && !document.getElementById('modal-payment').classList.contains('hidden')) {
+                        openPaymentModal(activePaymentEntityId, 'santri');
+                    }
+                }, (err) => console.error('Santri snapshot error:', err)),
+
+                onSnapshot(alumniColRef, (snapshot) => {
+                    const list = [];
+                    snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    appState.alumni = list;
+                    refreshUI();
+                    if (activePaymentEntityType === 'alumni' && activePaymentEntityId && !document.getElementById('modal-payment').classList.contains('hidden')) {
+                        openPaymentModal(activePaymentEntityId, 'alumni');
+                    }
+                }, (err) => console.error('Alumni snapshot error:', err)),
+
+                onSnapshot(expensesColRef, (snapshot) => {
+                    const list = [];
+                    snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    appState.expenses = list;
+                    refreshUI();
+                }, (err) => console.error('Expenses snapshot error:', err))
+            );
+        }
+
+        function updateCloudStatusUI(connected) {
+            const badge = document.getElementById('cloud-status-badge');
+            if (connected) {
+                badge.className = 'px-2 py-0.5 rounded-md bg-emerald-400/25 text-emerald-100 font-semibold text-[10px] flex items-center gap-1';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Cloud Real-Time';
+            } else {
+                badge.className = 'px-2 py-0.5 rounded-md bg-amber-500/25 text-amber-100 font-semibold text-[10px] flex items-center gap-1';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Mode Simulasi / Lokal';
+            }
+        }
+
+        // =========================================================================
+        // OPERASI PENYIMPANAN DATA (FIRESTORE ATAU MEMORI LOKAL)
+        // =========================================================================
+        async function persistSettings(newSettings) {
+            appState.settings = { ...appState.settings, ...newSettings };
+            if (isCloudConnected && db && currentUser) {
+                const ref = doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'config', 'main');
+                await setDoc(ref, appState.settings);
+            }
+            refreshUI();
+        }
+
+        async function persistSantri(santriObj) {
+            if (isCloudConnected && db && currentUser) {
+                const ref = doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'santri', santriObj.id);
+                await setDoc(ref, santriObj);
+            } else {
+                const idx = appState.santri.findIndex(s => s.id === santriObj.id);
+                if (idx !== -1) appState.santri[idx] = santriObj;
+                else appState.santri.unshift(santriObj);
+                refreshUI();
+            }
+        }
+
+        async function removeSantriFromStore(santriId) {
+            if (isCloudConnected && db && currentUser) {
+                const ref = doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'santri', santriId);
+                await deleteDoc(ref);
+            } else {
+                appState.santri = appState.santri.filter(s => s.id !== santriId);
+                refreshUI();
+            }
+        }
+
+        async function persistAlumni(alumniObj) {
+            if (isCloudConnected && db && currentUser) {
+                const ref = doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'alumni', alumniObj.id);
+                await setDoc(ref, alumniObj);
+            } else {
+                const idx = appState.alumni.findIndex(a => a.id === alumniObj.id);
+                if (idx !== -1) appState.alumni[idx] = alumniObj;
+                else appState.alumni.unshift(alumniObj);
+                refreshUI();
+            }
+        }
+
+        async function removeAlumniFromStore(alumniId) {
+            if (isCloudConnected && db && currentUser) {
+                const ref = doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'alumni', alumniId);
+                await deleteDoc(ref);
+            } else {
+                appState.alumni = appState.alumni.filter(a => a.id !== alumniId);
+                refreshUI();
+            }
+        }
+
+        async function persistExpense(expenseObj) {
+            if (isCloudConnected && db && currentUser) {
+                const ref = doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'expenses', expenseObj.id);
+                await setDoc(ref, expenseObj);
+            } else {
+                appState.expenses.unshift(expenseObj);
+                refreshUI();
+            }
+        }
+
+        async function removeExpenseFromStore(expenseId) {
+            if (isCloudConnected && db && currentUser) {
+                const ref = doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'expenses', expenseId);
+                await deleteDoc(ref);
+            } else {
+                appState.expenses = appState.expenses.filter(ex => ex.id !== expenseId);
+                refreshUI();
+            }
+        }
+
+        async function replaceEntireDataset(dataset) {
+            if (isCloudConnected && db && currentUser) {
+                const batch = writeBatch(db);
+                appState.santri.forEach(s => {
+                    batch.delete(doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'santri', s.id));
+                });
+                appState.alumni.forEach(a => {
+                    batch.delete(doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'alumni', a.id));
+                });
+                appState.expenses.forEach(ex => {
+                    batch.delete(doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'expenses', ex.id));
+                });
+
+                batch.set(doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'config', 'main'), dataset.settings);
+                (dataset.santri || []).forEach(s => {
+                    batch.set(doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'santri', s.id), s);
+                });
+                (dataset.alumni || []).forEach(a => {
+                    batch.set(doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'alumni', a.id), a);
+                });
+                (dataset.expenses || []).forEach(ex => {
+                    batch.set(doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'expenses', ex.id), ex);
+                });
+                await batch.commit();
+            } else {
+                appState = { alumni: [], expenses: [], ...dataset };
+                refreshUI();
+            }
+        }
+
+        // =========================================================================
+        // AUTENTIKASI PIN BENDAHARA & MODAL KONFIGURASI
+        // =========================================================================
+        window.handleAuthToggle = function() {
+            if (isAdminMode) {
+                isAdminMode = false;
+                applyRoleUI();
+                showToast('Keluar dari Mode Bendahara (Kembali ke Mode Publik)', 'info');
+            } else {
+                document.getElementById('pin-input').value = '';
+                openModal('modal-pin');
+                setTimeout(() => document.getElementById('pin-input').focus(), 100);
+            }
+        };
+
+        window.verifyPinLogin = function(e) {
+            e.preventDefault();
+            const entered = document.getElementById('pin-input').value.trim();
+            const expected = String(appState.settings.adminPin || '123456');
+            if (entered === expected) {
+                isAdminMode = true;
+                closeModal('modal-pin');
+                applyRoleUI();
+                showToast('Login Bendahara berhasil');
+            } else {
+                showToast('PIN Bendahara salah! Coba lagi.', 'error');
+            }
+        };
+
+        function applyRoleUI() {
+            const roleBadge = document.getElementById('role-badge');
+            const authText = document.getElementById('btn-auth-text');
+            const ctaSantri = document.getElementById('dash-cta-santri');
+
+            if (isAdminMode) {
+                roleBadge.textContent = 'MODE BENDAHARA';
+                roleBadge.className = 'px-2 py-0.5 rounded-md bg-amber-400 text-emerald-950 font-extrabold text-[10px]';
+                authText.textContent = 'Logout';
+                ctaSantri.textContent = 'Catat Bayar';
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+            } else {
+                roleBadge.textContent = 'MODE PUBLIK';
+                roleBadge.className = 'px-2 py-0.5 rounded-md bg-white/15 text-amber-200 font-bold text-[10px]';
+                authText.textContent = 'Login Bendahara';
+                ctaSantri.textContent = 'Cek Santri';
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+            }
+            refreshUI();
+        }
+
+        window.openCloudConfigModal = function() {
+            const cfg = resolveFirebaseConfig();
+            document.getElementById('cloud-config-input').value = cfg ? JSON.stringify(cfg, null, 2) : '';
+            openModal('modal-cloud');
+        };
+
+        function parseConfigInput(rawText) {
+            const trimmed = rawText.trim();
+            if (!trimmed) return null;
+            try {
+                return JSON.parse(trimmed);
+            } catch (_) {
+                const normalized = trimmed
+                    .replace(/^[^{]*\{/, '{')
+                    .replace(/\}[^}]*$/, '}')
+                    .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+                    .replace(/'/g, '"');
+                return JSON.parse(normalized);
+            }
+        }
+
+        window.saveCloudConfig = async function(e) {
+            e.preventDefault();
+            const raw = document.getElementById('cloud-config-input').value;
+            if (!raw.trim()) {
+                await disconnectCloudConfig();
+                return;
+            }
+            try {
+                const parsed = parseConfigInput(raw);
+                if (!parsed || !parsed.apiKey || !parsed.projectId) {
+                    showToast('Konfigurasi Firebase harus memiliki apiKey dan projectId', 'error');
+                    return;
+                }
+                try {
+                    window.localStorage.setItem(CLOUD_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
+                } catch (_) {}
+                closeModal('modal-cloud');
+                await initAppStorage();
+                if (isCloudConnected) {
+                    showToast('Terhubung ke Firebase Cloud Real-Time!');
+                }
+            } catch (err) {
+                showToast('Format firebaseConfig tidak valid', 'error');
+            }
+        };
+
+        window.disconnectCloudConfig = async function() {
+            try {
+                window.localStorage.removeItem(CLOUD_CONFIG_STORAGE_KEY);
+            } catch (_) {}
+            clearCloudListeners();
+            isCloudConnected = false;
+            currentUser = null;
+            updateCloudStatusUI(false);
+            closeModal('modal-cloud');
+            appState = getDefaultDummyData();
+            refreshUI();
+            showToast('Kembali ke Mode Simulasi / Lokal', 'info');
+        };
+
+        window.openSettingsModal = function() {
+            if (!isAdminMode) return;
+            document.getElementById('set-event-name').value = appState.settings.eventName || DEFAULT_EVENT_NAME;
+            document.getElementById('set-budget').value = Number(appState.settings.eventBudget) || DEFAULT_EVENT_BUDGET;
+            document.getElementById('set-nominal').value = Number(appState.settings.nominalIuran) || DEFAULT_NOMINAL_IURAN;
+            document.getElementById('set-treasurer').value = appState.settings.treasurerName || 'Panitia Haflah';
+            document.getElementById('set-admin-pin').value = appState.settings.adminPin || '123456';
+            document.getElementById('set-sync-lunas').checked = true;
+            openModal('modal-settings');
+        };
+
+        window.saveSettings = async function(e) {
+            e.preventDefault();
+            if (!isAdminMode) return;
+            const oldNominal = Number(appState.settings.nominalIuran);
+            const newNominal = Number(document.getElementById('set-nominal').value);
+            const newBudget = Number(document.getElementById('set-budget').value) || DEFAULT_EVENT_BUDGET;
+            const syncLunas = document.getElementById('set-sync-lunas').checked;
+            const newPin = document.getElementById('set-admin-pin').value.trim();
+
+            if (newPin.length < 4) {
+                showToast('PIN minimal 4 karakter/digit', 'error');
+                return;
+            }
+
+            const updatedSettings = {
+                eventName: document.getElementById('set-event-name').value.trim() || DEFAULT_EVENT_NAME,
+                eventBudget: newBudget,
+                nominalIuran: newNominal,
+                treasurerName: document.getElementById('set-treasurer').value.trim() || 'Panitia Haflah',
+                adminPin: newPin
+            };
+
+            closeModal('modal-settings');
+            await persistSettings(updatedSettings);
+
+            if (syncLunas && oldNominal !== newNominal) {
+                const lunasSantri = appState.santri.filter(s => getSantriTotalPaid(s, oldNominal) >= oldNominal);
+                for (const s of lunasSantri) {
+                    const updatedPayments = [{
+                        id: 'p_sync_' + s.id + '_' + Date.now(),
+                        amount: newNominal,
+                        date: new Date().toISOString().split('T')[0],
+                        method: 'Tunai',
+                        note: `Penyesuaian nominal lunas (${formatRupiah(newNominal)})`
+                    }];
+                    await persistSantri({ ...s, payments: updatedPayments });
+                }
+                if (lunasSantri.length > 0) {
+                    showToast(`Nominal diubah & ${lunasSantri.length} santri lunas disinkronkan`);
+                    return;
+                }
+            }
+            showToast('Pengaturan berhasil disimpan');
+        };
+
+        // =========================================================================
+        // UTILITAS FORMAT & KALKULASI
+        // =========================================================================
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        }
+
+        function formatTanggal(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+            const mIdx = parseInt(parts[1], 10) - 1;
+            return `${parseInt(parts[2], 10)} ${months[mIdx] || parts[1]} ${parts[0]}`;
+        }
+
+        function formatWhatsAppNumber(raw) {
+            if (!raw) return '';
+            let cleaned = raw.replace(/\D/g, '');
+            if (cleaned.startsWith('0')) cleaned = '62' + cleaned.slice(1);
+            return cleaned;
+        }
+
+        function getSantriTotalPaid(entity) {
+            if (!entity || !Array.isArray(entity.payments)) return 0;
+            return entity.payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+        }
+
+        function getSantriStatus(santri, customNominal = null) {
+            const target = customNominal !== null ? Number(customNominal) : Number(appState.settings.nominalIuran);
+            const paid = getSantriTotalPaid(santri);
+            if (target > 0 && paid >= target) return 'LUNAS';
+            if (paid > 0) return 'CICILAN';
+            return 'BELUM';
+        }
+
+        function showToast(message, type = 'success') {
+            const box = document.getElementById('toast-box');
+            const toast = document.createElement('div');
+            const colorClass = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : type === 'info'
+                    ? 'bg-slate-800 text-white'
+                    : 'bg-emerald-700 text-white';
+
+            toast.className = `${colorClass} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 fade-in pointer-events-auto`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i>
+                <span>${message}</span>
+            `;
+            box.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        function showConfirm(title, message, onOk) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            pendingConfirmCallback = onOk;
+            const okBtn = document.getElementById('confirm-ok-btn');
+            okBtn.onclick = async () => {
+                const cb = pendingConfirmCallback;
+                pendingConfirmCallback = null;
+                closeModal('modal-confirm');
+                if (typeof cb === 'function') await cb();
+            };
+            openModal('modal-confirm');
+        }
+
+        window.openModal = function(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        };
+
+        window.closeModal = function(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        };
+
+        // =========================================================================
+        // NAVIGASI TAB
+        // =========================================================================
+        window.switchTab = function(tabName) {
+            activeTab = tabName;
+
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'nav-btn-desktop px-3.5 py-3.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 flex items-center gap-2 transition';
+                } else {
+                    btn.className = 'nav-btn-desktop px-3.5 py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition';
+                }
+            });
+
+            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-600 bg-emerald-50/70 transition';
+                } else {
+                    btn.className = 'nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-700 transition';
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        };
+
+        // =========================================================================
+        // RENDER UI DASHBOARD, SANTRI, ALUMNI & KAS KELUAR
+        // =========================================================================
+        function refreshUI() {
+            const eventBudget = Number(appState.settings.eventBudget) || DEFAULT_EVENT_BUDGET;
+            document.getElementById('header-event-name').textContent = appState.settings.eventName || DEFAULT_EVENT_NAME;
+            document.getElementById('header-nominal-badge').textContent = `${formatRupiah(appState.settings.nominalIuran)}/santri`;
+            document.getElementById('header-budget-badge').textContent = `Anggaran ${formatRupiah(eventBudget)}`;
+            document.getElementById('nav-santri-count').textContent = appState.santri.length;
+            document.getElementById('nav-alumni-count').textContent = appState.alumni.length;
+
+            renderDashboard();
+            updateKelasFilterOptions();
+            renderSantriList();
+            renderAlumniList();
+            renderExpenses();
+            lucide.createIcons();
+        }
+
+        function renderDashboard() {
+            const totalSantri = appState.santri.length;
+            const nominalPerSantri = Number(appState.settings.nominalIuran);
+            const eventBudget = Number(appState.settings.eventBudget) || DEFAULT_EVENT_BUDGET;
+            const targetTotalSantri = totalSantri * nominalPerSantri;
+
+            let totalMasukSantri = 0;
+            let lunasCount = 0;
+            let cicilCount = 0;
+            let belumCount = 0;
+            const allPayments = [];
+            const kelasMap = {};
+
+            appState.santri.forEach(s => {
+                const paid = getSantriTotalPaid(s);
+                const status = getSantriStatus(s);
+                totalMasukSantri += paid;
+
+                if (status === 'LUNAS') lunasCount++;
+                else if (status === 'CICILAN') cicilCount++;
+                else belumCount++;
+
+                (s.payments || []).forEach(p => {
+                    allPayments.push({
+                        ...p,
+                        personName: s.nama,
+                        groupLabel: `${s.kelas}${s.blok ? ' • ' + s.blok : ''}`
+                    });
+                });
+
+                const kls = s.kelas || 'Tanpa Kelas';
+                if (!kelasMap[kls]) kelasMap[kls] = { total: 0, lunas: 0, masuk: 0, target: 0 };
+                kelasMap[kls].total++;
+                kelasMap[kls].masuk += paid;
+                kelasMap[kls].target += nominalPerSantri;
+                if (status === 'LUNAS') kelasMap[kls].lunas++;
+            });
+
+            let totalMasukAlumni = 0;
+            const regionMap = {};
+            ALUMNI_REGIONS.forEach(r => regionMap[r] = { count: 0, paidCount: 0, masuk: 0 });
+
+            appState.alumni.forEach(a => {
+                const paid = getSantriTotalPaid(a);
+                totalMasukAlumni += paid;
+                const reg = ALUMNI_REGIONS.includes(a.region) ? a.region : 'Alumni Luar Kopeng';
+                regionMap[reg].count++;
+                regionMap[reg].masuk += paid;
+                if (paid > 0) regionMap[reg].paidCount++;
+
+                (a.payments || []).forEach(p => {
+                    allPayments.push({
+                        ...p,
+                        personName: a.nama,
+                        groupLabel: reg
+                    });
+                });
+            });
+
+            const totalDanaMasuk = totalMasukSantri + totalMasukAlumni;
+            const totalTunggakan = Math.max(0, targetTotalSantri - totalMasukSantri);
+            const totalKeluar = appState.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+            const saldoBersih = totalDanaMasuk - totalKeluar;
+            const sisaAnggaran = Math.max(0, eventBudget - totalDanaMasuk);
+            const persentaseAnggaran = eventBudget > 0 ? Math.min(100, Math.round((totalDanaMasuk / eventBudget) * 100)) : 0;
+
+            document.getElementById('dash-budget-pill').textContent = `Anggaran: ${formatRupiah(eventBudget)}`;
+            document.getElementById('dash-dana-masuk').textContent = formatRupiah(totalDanaMasuk);
+            document.getElementById('dash-persentase-badge').textContent = `${persentaseAnggaran}% Anggaran`;
+            document.getElementById('dash-santri-masuk').textContent = formatRupiah(totalMasukSantri);
+            document.getElementById('dash-target-iuran').textContent = formatRupiah(targetTotalSantri);
+            document.getElementById('dash-alumni-masuk-inline').textContent = formatRupiah(totalMasukAlumni);
+            document.getElementById('dash-sisa-anggaran').textContent = formatRupiah(sisaAnggaran);
+            document.getElementById('dash-total-anggaran-text').textContent = formatRupiah(eventBudget);
+            document.getElementById('dash-progress-bar').style.width = `${persentaseAnggaran}%`;
+
+            document.getElementById('dash-lunas-count').textContent = `${lunasCount} Santri Lunas`;
+            document.getElementById('dash-cicil-count').textContent = `${cicilCount} Santri Cicilan`;
+            document.getElementById('dash-belum-count').textContent = `${belumCount} Belum Bayar`;
+
+            document.getElementById('dash-alumni-total').textContent = formatRupiah(totalMasukAlumni);
+            document.getElementById('dash-alumni-count-text').textContent = `${appState.alumni.length} alumni terdaftar`;
+            document.getElementById('dash-tunggakan').textContent = formatRupiah(totalTunggakan);
+            document.getElementById('dash-total-santri-text').textContent = `Dari ${totalSantri} santri aktif`;
+            document.getElementById('dash-pengeluaran').textContent = formatRupiah(totalKeluar);
+            document.getElementById('dash-saldo-bersih').textContent = formatRupiah(saldoBersih);
+
+            const kelasContainer = document.getElementById('dash-kelas-summary');
+            const kelasKeys = Object.keys(kelasMap);
+            if (kelasKeys.length === 0) {
+                kelasContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada data santri.</p>`;
+            } else {
+                kelasContainer.innerHTML = kelasKeys.map(k => {
+                    const item = kelasMap[k];
+                    const pct = item.target > 0 ? Math.min(100, Math.round((item.masuk / item.target) * 100)) : 0;
+                    return `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-semibold text-slate-700">${k} <span class="text-slate-400 font-normal">(${item.lunas}/${item.total})</span></span>
+                                <span class="font-bold text-emerald-700">${formatRupiah(item.masuk)}</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div class="bg-emerald-500 h-full rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const alumniSummaryContainer = document.getElementById('dash-alumni-summary');
+            alumniSummaryContainer.innerHTML = ALUMNI_REGIONS.map(reg => {
+                const item = regionMap[reg];
+                const shortName = reg.replace('Alumni ', '');
+                return `
+                    <div class="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-0 text-xs">
+                        <div>
+                            <span class="font-semibold text-slate-700 block">${shortName}</span>
+                            <span class="text-[11px] text-slate-400">${item.paidCount}/${item.count} sudah bayar</span>
+                        </div>
+                        <span class="font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">${formatRupiah(item.masuk)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const recentContainer = document.getElementById('dash-recent-payments');
+            const sortedPayments = allPayments.sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6);
+            if (sortedPayments.length === 0) {
+                recentContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada transaksi pembayaran masuk.</p>`;
+            } else {
+                recentContainer.innerHTML = sortedPayments.map(p => `
+                    <div class="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-0">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">${p.personName}</p>
+                            <p class="text-[11px] text-slate-400">${p.groupLabel} &bull; ${formatTanggal(p.date)}</p>
+                        </div>
+                        <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">+${formatRupiah(p.amount)}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateKelasFilterOptions() {
+            const select = document.getElementById('filter-kelas');
+            const currentVal = select.value;
+            const classes = [...new Set(appState.santri.map(s => s.kelas).filter(Boolean))];
+            select.innerHTML = `<option value="ALL">Semua Kelas</option>` +
+                classes.map(c => `<option value="${c}">${c}</option>`).join('');
+            if (classes.includes(currentVal)) select.value = currentVal;
+        }
+
+        window.setStatusFilter = function(status) {
+            currentStatusFilter = status;
+            document.querySelectorAll('.status-pill').forEach(btn => {
+                if (btn.dataset.status === status) {
+                    btn.className = 'status-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white transition whitespace-nowrap';
+                } else {
+                    btn.className = 'status-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap';
+                }
+            });
+            renderSantriList();
+        };
+
+        window.renderSantriList = function() {
+            const q = document.getElementById('search-santri').value.toLowerCase().trim();
+            const kelasFilter = document.getElementById('filter-kelas').value;
+            const blokFilter = document.getElementById('filter-blok').value;
+            const targetIuran = Number(appState.settings.nominalIuran);
+
+            let countLunas = 0, countCicilan = 0, countBelum = 0;
+            appState.santri.forEach(s => {
+                const st = getSantriStatus(s);
+                if (st === 'LUNAS') countLunas++;
+                else if (st === 'CICILAN') countCicilan++;
+                else countBelum++;
+            });
+
+            document.getElementById('count-all').textContent = appState.santri.length;
+            document.getElementById('count-lunas').textContent = countLunas;
+            document.getElementById('count-cicilan').textContent = countCicilan;
+            document.getElementById('count-belum').textContent = countBelum;
+
+            const filtered = appState.santri.filter(s => {
+                const notesStr = (s.payments || []).map(p => p.note || '').join(' ').toLowerCase();
+                const matchQuery = !q ||
+                    s.nama.toLowerCase().includes(q) ||
+                    (s.wali && s.wali.toLowerCase().includes(q)) ||
+                    (s.blok && s.blok.toLowerCase().includes(q)) ||
+                    notesStr.includes(q);
+                const matchKelas = kelasFilter === 'ALL' || s.kelas === kelasFilter;
+                const matchBlok = blokFilter === 'ALL' || (s.blok || '') === blokFilter;
+                const matchStatus = currentStatusFilter === 'ALL' || getSantriStatus(s) === currentStatusFilter;
+                return matchQuery && matchKelas && matchBlok && matchStatus;
+            });
+
+            const container = document.getElementById('santri-list-container');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-slate-200/80">
+                        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="search-x" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">Tidak ada data santri ditemukan</p>
+                        <p class="text-xs text-slate-400 mt-1">Coba ubah kata kunci pencarian atau filter kelas/blok.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(s => {
+                const paid = getSantriTotalPaid(s);
+                const remain = Math.max(0, targetIuran - paid);
+                const status = getSantriStatus(s);
+                const latestNote = (s.payments && s.payments.length > 0) ? s.payments[s.payments.length - 1].note : '';
+
+                let badgeHtml = '';
+                if (status === 'LUNAS') badgeHtml = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800">LUNAS</span>`;
+                else if (status === 'CICILAN') badgeHtml = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800">CICILAN</span>`;
+                else badgeHtml = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-100 text-rose-700">BELUM BAYAR</span>`;
+
+                const uangTag = s.wali ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">${s.wali}</span>` : '';
+                const primaryBtnLabel = isAdminMode ? (status === 'LUNAS' ? 'Riwayat' : 'Bayar / Cicil') : 'Rincian Bayar';
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:border-emerald-300 transition flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h4 class="font-bold text-slate-800 text-sm leading-snug">${s.nama}</h4>
+                                        ${uangTag}
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-semibold text-emerald-700">${s.kelas}</span>
+                                        ${s.blok ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium">${s.blok}</span>` : ''}
+                                    </p>
+                                    ${latestNote ? `<p class="text-[11px] text-amber-700 mt-1 italic">${latestNote}</p>` : ''}
+                                </div>
+                                ${badgeHtml}
+                            </div>
+
+                            <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <span class="text-slate-400 block text-[11px]">Sudah Dibayar</span>
+                                    <span class="font-bold text-emerald-700">${formatRupiah(paid)}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-slate-400 block text-[11px]">Sisa Tagihan</span>
+                                    <span class="font-bold ${remain > 0 ? 'text-rose-600' : 'text-slate-400'}">${formatRupiah(remain)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100">
+                            <button onclick="openPaymentModal('${s.id}', 'santri')" class="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <i data-lucide="${isAdminMode ? 'banknote' : 'eye'}" class="w-3.5 h-3.5"></i> ${primaryBtnLabel}
+                            </button>
+                            ${isAdminMode && status !== 'LUNAS' ? `
+                                <button onclick="quickSettleSantri('${s.id}')" class="px-2.5 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl transition active:scale-95" title="Pelunasan Instan 1-Klik">
+                                    Lunas
+                                </button>
+                            ` : ''}
+                            <button onclick="openReceiptModal('${s.id}', 'santri')" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition" title="Kuitansi Digital">
+                                <i data-lucide="receipt" class="w-4 h-4"></i>
+                            </button>
+                            ${isAdminMode ? `
+                                <button onclick="sendWhatsApp('${s.id}', 'santri')" class="p-2 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 rounded-xl transition" title="Kirim Info ke WA">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="openSantriModal('${s.id}')" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition" title="Edit Santri">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteSantri('${s.id}')" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition" title="Hapus Santri">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        };
+
+        // Pelunasan Instan 1-Klik Santri
+        window.quickSettleSantri = async function(santriId) {
+            if (!isAdminMode) return;
+            const s = appState.santri.find(item => item.id === santriId);
+            if (!s) return;
+            const remain = Math.max(0, Number(appState.settings.nominalIuran) - getSantriTotalPaid(s));
+            if (remain <= 0) return;
+
+            const updatedPayments = [...(s.payments || []), {
+                id: 'p_' + Date.now(),
+                amount: remain,
+                date: new Date().toISOString().split('T')[0],
+                method: 'Tunai',
+                note: 'Pelunasan instan 1-klik'
+            }];
+            await persistSantri({ ...s, payments: updatedPayments });
+            showToast(`${s.nama} ditandai LUNAS (+${formatRupiah(remain)})`);
+        };
+
+        // =========================================================================
+        // FITUR ALUMNI (5 WILAYAH)
+        // =========================================================================
+        window.setAlumniRegionFilter = function(region) {
+            currentAlumniRegionFilter = region;
+            document.querySelectorAll('.alumni-region-pill').forEach(btn => {
+                if (btn.dataset.region === region) {
+                    btn.className = 'alumni-region-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-600 text-white transition whitespace-nowrap';
+                } else {
+                    btn.className = 'alumni-region-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap';
+                }
+            });
+            renderAlumniList();
+        };
+
+        window.renderAlumniList = function() {
+            const q = document.getElementById('search-alumni').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('filter-alumni-status').value;
+
+            let totalAlumniDana = 0;
+            let cTonggoh = 0, cTengah = 0, cLebak = 0, cLuar = 0, cKuningan = 0;
+
+            appState.alumni.forEach(a => {
+                totalAlumniDana += getSantriTotalPaid(a);
+                if (a.region === 'Alumni Kopeng Tonggoh') cTonggoh++;
+                else if (a.region === 'Alumni Kopeng Tengah') cTengah++;
+                else if (a.region === 'Alumni Kopeng Lebak') cLebak++;
+                else if (a.region === 'Alumni Luar Kopeng') cLuar++;
+                else if (a.region === 'Alumni Kuningan') cKuningan++;
+            });
+
+            document.getElementById('alumni-total-banner').textContent = formatRupiah(totalAlumniDana);
+            document.getElementById('alumni-sub-banner').textContent = `Terkumpul dari ${appState.alumni.length} alumni di 5 wilayah`;
+
+            document.getElementById('al-count-all').textContent = appState.alumni.length;
+            document.getElementById('al-count-tonggoh').textContent = cTonggoh;
+            document.getElementById('al-count-tengah').textContent = cTengah;
+            document.getElementById('al-count-lebak').textContent = cLebak;
+            document.getElementById('al-count-luar').textContent = cLuar;
+            document.getElementById('al-count-kuningan').textContent = cKuningan;
+
+            const filtered = appState.alumni.filter(a => {
+                const paid = getSantriTotalPaid(a);
+                const matchQuery = !q ||
+                    a.nama.toLowerCase().includes(q) ||
+                    (a.note && a.note.toLowerCase().includes(q)) ||
+                    (a.region && a.region.toLowerCase().includes(q));
+                const matchRegion = currentAlumniRegionFilter === 'ALL' || a.region === currentAlumniRegionFilter;
+                const matchStatus = statusFilter === 'ALL' ||
+                    (statusFilter === 'SUDAH' && paid > 0) ||
+                    (statusFilter === 'BELUM' && paid === 0);
+                return matchQuery && matchRegion && matchStatus;
+            });
+
+            const container = document.getElementById('alumni-list-container');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-slate-200/80">
+                        <div class="w-12 h-12 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">Belum ada data alumni di kategori ini</p>
+                        <p class="text-xs text-slate-400 mt-1">Login Bendahara lalu klik "+ Alumni" atau "Import Daftar Alumni" untuk menambahkan.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(a => {
+                const paid = getSantriTotalPaid(a);
+                const target = Number(a.target || 0);
+                const remain = target > 0 ? Math.max(0, target - paid) : 0;
+
+                let badgeHtml = '';
+                if (target > 0) {
+                    if (paid >= target) badgeHtml = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800">LUNAS</span>`;
+                    else if (paid > 0) badgeHtml = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800">CICILAN</span>`;
+                    else badgeHtml = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-100 text-rose-700">BELUM BAYAR</span>`;
+                } else {
+                    badgeHtml = paid > 0
+                        ? `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800">SUDAH MASUK</span>`
+                        : `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600">BELUM MASUK</span>`;
+                }
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:border-amber-300 transition flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm leading-snug">${a.nama}</h4>
+                                    <p class="text-xs text-amber-700 font-semibold mt-0.5">${a.region}</p>
+                                    ${a.note ? `<p class="text-[11px] text-slate-500 mt-0.5">${a.note}</p>` : ''}
+                                </div>
+                                ${badgeHtml}
+                            </div>
+
+                            <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
+                                <div>
+                                    <span class="text-slate-400 block text-[11px]">Total Sumbangan / Iuran</span>
+                                    <span class="font-bold text-emerald-700 text-sm">${formatRupiah(paid)}</span>
+                                </div>
+                                ${target > 0 ? `
+                                    <div class="text-right">
+                                        <span class="text-slate-400 block text-[11px]">Sisa Target (${formatRupiah(target)})</span>
+                                        <span class="font-bold ${remain > 0 ? 'text-rose-600' : 'text-slate-400'}">${formatRupiah(remain)}</span>
+                                    </div>
+                                ` : `
+                                    <span class="text-[11px] text-slate-400 italic">Sumbangan Fleksibel</span>
+                                `}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100">
+                            <button onclick="openPaymentModal('${a.id}', 'alumni')" class="flex-1 py-2 px-3 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <i data-lucide="${isAdminMode ? 'banknote' : 'eye'}" class="w-3.5 h-3.5"></i> ${isAdminMode ? 'Input Bayar' : 'Rincian'}
+                            </button>
+                            <button onclick="openReceiptModal('${a.id}', 'alumni')" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition" title="Kuitansi Digital">
+                                <i data-lucide="receipt" class="w-4 h-4"></i>
+                            </button>
+                            ${isAdminMode ? `
+                                <button onclick="sendWhatsApp('${a.id}', 'alumni')" class="p-2 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 rounded-xl transition" title="Kirim Info ke WA">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="openAlumniModal('${a.id}')" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition" title="Edit Alumni">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteAlumni('${a.id}')" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition" title="Hapus Alumni">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        };
+
+        // =========================================================================
+        // CRUD SANTRI, ALUMNI & IMPORT MASSAL
+        // =========================================================================
+        window.openSantriModal = function(santriId = null) {
+            if (!isAdminMode) return;
+            document.getElementById('form-santri').reset();
+            document.getElementById('santri-id').value = '';
+
+            if (santriId) {
+                const s = appState.santri.find(item => item.id === santriId);
+                if (s) {
+                    document.getElementById('modal-santri-title').textContent = 'Edit Data Santri';
+                    document.getElementById('santri-id').value = s.id;
+                    document.getElementById('santri-nama').value = s.nama;
+                    document.getElementById('santri-kelas').value = s.kelas;
+                    document.getElementById('santri-blok').value = s.blok || '';
+                    document.getElementById('santri-wali').value = s.wali || '';
+                    document.getElementById('santri-wa').value = s.wa || '';
+                }
+            } else {
+                document.getElementById('modal-santri-title').textContent = 'Tambah Santri Baru';
+            }
+            openModal('modal-santri');
+        };
+
+        window.saveSantri = async function(e) {
+            e.preventDefault();
+            if (!isAdminMode) return;
+            const id = document.getElementById('santri-id').value;
+            const nama = document.getElementById('santri-nama').value.trim();
+            const kelas = document.getElementById('santri-kelas').value.trim();
+            const blok = document.getElementById('santri-blok').value;
+            const wali = document.getElementById('santri-wali').value.trim();
+            const wa = document.getElementById('santri-wa').value.trim();
+
+            closeModal('modal-santri');
+
+            if (id) {
+                const existing = appState.santri.find(s => s.id === id);
+                if (existing) {
+                    await persistSantri({ ...existing, nama, kelas, blok, wali, wa });
+                    showToast('Data santri berhasil diperbarui');
+                }
+            } else {
+                await persistSantri({
+                    id: 's_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+                    nama,
+                    kelas,
+                    blok,
+                    wali,
+                    wa,
+                    payments: [],
+                    createdAt: Date.now()
+                });
+                showToast('Santri baru berhasil ditambahkan');
+            }
+        };
+
+        window.deleteSantri = function(id) {
+            if (!isAdminMode) return;
+            const s = appState.santri.find(item => item.id === id);
+            if (!s) return;
+            showConfirm(
+                'Hapus Data Santri?',
+                `Data santri "${s.nama}" (${s.kelas}) beserta riwayat pembayarannya akan dihapus.`,
+                async () => {
+                    await removeSantriFromStore(id);
+                    showToast('Data santri dihapus', 'info');
+                }
+            );
+        };
+
+        window.openBulkImportModal = function() {
+            if (!isAdminMode) return;
+            document.getElementById('bulk-santri-names').value = '';
+            openModal('modal-bulk-santri');
+        };
+
+        window.processBulkSantriImport = async function(e) {
+            e.preventDefault();
+            if (!isAdminMode) return;
+            const kelas = document.getElementById('bulk-santri-kelas').value.trim();
+            const blok = document.getElementById('bulk-santri-blok').value;
+            const lines = document.getElementById('bulk-santri-names').value
+                .split('\n').map(n => n.trim()).filter(n => n.length > 0);
+
+            if (!kelas || lines.length === 0) {
+                showToast('Isi kelas dan minimal satu nama santri', 'error');
+                return;
+            }
+
+            closeModal('modal-bulk-santri');
+            const now = Date.now();
+
+            if (isCloudConnected && db && currentUser) {
+                const batch = writeBatch(db);
+                lines.forEach((nama, idx) => {
+                    const id = 's_' + (now + idx) + '_' + Math.random().toString(36).substring(2, 6);
+                    batch.set(doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'santri', id), {
+                        id,
+                        nama,
+                        kelas,
+                        blok,
+                        wali: '',
+                        wa: '',
+                        payments: [],
+                        createdAt: now + idx
+                    });
+                });
+                await batch.commit();
+            } else {
+                lines.forEach((nama, idx) => {
+                    appState.santri.unshift({
+                        id: 's_' + (now + idx) + '_' + Math.random().toString(36).substring(2, 6),
+                        nama,
+                        kelas,
+                        blok,
+                        wali: '',
+                        wa: '',
+                        payments: [],
+                        createdAt: now + idx
+                    });
+                });
+                refreshUI();
+            }
+            showToast(`${lines.length} santri berhasil diimport ke kelas ${kelas}`);
+        };
+
+        window.openAlumniModal = function(alumniId = null) {
+            if (!isAdminMode) return;
+            document.getElementById('form-alumni').reset();
+            document.getElementById('alumni-id').value = '';
+
+            if (alumniId) {
+                const a = appState.alumni.find(item => item.id === alumniId);
+                if (a) {
+                    document.getElementById('modal-alumni-title').textContent = 'Edit Data Alumni';
+                    document.getElementById('alumni-id').value = a.id;
+                    document.getElementById('alumni-nama').value = a.nama;
+                    document.getElementById('alumni-region').value = a.region || ALUMNI_REGIONS[0];
+                    document.getElementById('alumni-target').value = a.target || 0;
+                    document.getElementById('alumni-wa').value = a.wa || '';
+                    document.getElementById('alumni-note').value = a.note || '';
+                }
+            } else {
+                document.getElementById('modal-alumni-title').textContent = 'Tambah Data Alumni';
+                if (currentAlumniRegionFilter !== 'ALL') {
+                    document.getElementById('alumni-region').value = currentAlumniRegionFilter;
+                }
+            }
+            openModal('modal-alumni');
+        };
+
+        window.saveAlumni = async function(e) {
+            e.preventDefault();
+            if (!isAdminMode) return;
+            const id = document.getElementById('alumni-id').value;
+            const nama = document.getElementById('alumni-nama').value.trim();
+            const region = document.getElementById('alumni-region').value;
+            const target = Number(document.getElementById('alumni-target').value || 0);
+            const wa = document.getElementById('alumni-wa').value.trim();
+            const note = document.getElementById('alumni-note').value.trim();
+
+            closeModal('modal-alumni');
+
+            if (id) {
+                const existing = appState.alumni.find(a => a.id === id);
+                if (existing) {
+                    await persistAlumni({ ...existing, nama, region, target, wa, note });
+                    showToast('Data alumni berhasil diperbarui');
+                }
+            } else {
+                await persistAlumni({
+                    id: 'al_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+                    nama,
+                    region,
+                    target,
+                    wa,
+                    note,
+                    payments: [],
+                    createdAt: Date.now()
+                });
+                showToast('Data alumni berhasil ditambahkan');
+            }
+        };
+
+        window.deleteAlumni = function(id) {
+            if (!isAdminMode) return;
+            const a = appState.alumni.find(item => item.id === id);
+            if (!a) return;
+            showConfirm(
+                'Hapus Data Alumni?',
+                `Data alumni "${a.nama}" beserta riwayat pembayarannya akan dihapus.`,
+                async () => {
+                    await removeAlumniFromStore(id);
+                    showToast('Data alumni dihapus', 'info');
+                }
+            );
+        };
+
+        window.openBulkAlumniModal = function() {
+            if (!isAdminMode) return;
+            document.getElementById('bulk-alumni-names').value = '';
+            if (currentAlumniRegionFilter !== 'ALL') {
+                document.getElementById('bulk-alumni-region').value = currentAlumniRegionFilter;
+            }
+            openModal('modal-bulk-alumni');
+        };
+
+        window.processBulkAlumniImport = async function(e) {
+            e.preventDefault();
+            if (!isAdminMode) return;
+            const region = document.getElementById('bulk-alumni-region').value;
+            const target = Number(document.getElementById('bulk-alumni-target').value || 0);
+            const lines = document.getElementById('bulk-alumni-names').value
+                .split('\n').map(n => n.trim()).filter(n => n.length > 0);
+
+            if (lines.length === 0) {
+                showToast('Masukkan minimal satu nama alumni', 'error');
+                return;
+            }
+
+            closeModal('modal-bulk-alumni');
+            const now = Date.now();
+
+            if (isCloudConnected && db && currentUser) {
+                const batch = writeBatch(db);
+                lines.forEach((nama, idx) => {
+                    const id = 'al_' + (now + idx) + '_' + Math.random().toString(36).substring(2, 6);
+                    batch.set(doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'alumni', id), {
+                        id,
+                        nama,
+                        region,
+                        target,
+                        wa: '',
+                        note: '',
+                        payments: [],
+                        createdAt: now + idx
+                    });
+                });
+                await batch.commit();
+            } else {
+                lines.forEach((nama, idx) => {
+                    appState.alumni.unshift({
+                        id: 'al_' + (now + idx) + '_' + Math.random().toString(36).substring(2, 6),
+                        nama,
+                        region,
+                        target,
+                        wa: '',
+                        note: '',
+                        payments: [],
+                        createdAt: now + idx
+                    });
+                });
+                refreshUI();
+            }
+            showToast(`${lines.length} alumni ditambahkan ke ${region}`);
+        };
+
+        // =========================================================================
+        // PEMBAYARAN / CICILAN, KUITANSI & WHATSAPP
+        // =========================================================================
+        window.openPaymentModal = function(entityId, entityType = 'santri') {
+            activePaymentEntityId = entityId;
+            activePaymentEntityType = entityType;
+
+            const isAlumni = entityType === 'alumni';
+            const list = isAlumni ? appState.alumni : appState.santri;
+            const item = list.find(x => x.id === entityId);
+            if (!item) return;
+
+            const target = isAlumni ? Number(item.target || 0) : Number(appState.settings.nominalIuran);
+            const paid = getSantriTotalPaid(item);
+            const remain = target > 0 ? Math.max(0, target - paid) : 0;
+
+            document.getElementById('pay-santri-id').value = item.id;
+            document.getElementById('pay-entity-type').value = entityType;
+            document.getElementById('pay-entity-badge').textContent = isAlumni ? 'ALUMNI' : 'SANTRI';
+            document.getElementById('pay-entity-badge').className = isAlumni
+                ? 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-800'
+                : 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+
+            document.getElementById('pay-santri-name').textContent = item.nama;
+            document.getElementById('pay-santri-kelas').textContent = isAlumni
+                ? `${item.region}${item.note ? ' • ' + item.note : ''}`
+                : `${item.kelas}${item.blok ? ' • ' + item.blok : ''}${item.wali ? ' • ' + item.wali : ''}`;
+            document.getElementById('pay-already-paid').textContent = formatRupiah(paid);
+
+            const remainBox = document.getElementById('pay-remain-box');
+            const fillBtn = document.getElementById('btn-fill-remain');
+            if (isAlumni && target === 0) {
+                remainBox.classList.add('hidden');
+                fillBtn.classList.add('hidden');
+                document.getElementById('pay-amount').value = '';
+            } else {
+                remainBox.classList.remove('hidden');
+                fillBtn.classList.remove('hidden');
+                document.getElementById('pay-remaining').textContent = formatRupiah(remain);
+                document.getElementById('pay-amount').value = remain > 0 ? remain : '';
+            }
+
+            document.getElementById('pay-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('pay-note').value = '';
+
+            const formEl = document.getElementById('form-payment');
+            const isFullyPaid = (!isAlumni && remain <= 0) || (isAlumni && target > 0 && remain <= 0);
+            if (!isAdminMode || isFullyPaid) {
+                formEl.classList.add('hidden');
+            } else {
+                formEl.classList.remove('hidden');
+            }
+
+            const historyList = document.getElementById('pay-history-list');
+            if (!item.payments || item.payments.length === 0) {
+                historyList.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-3">Belum ada catatan pembayaran.</p>`;
+            } else {
+                historyList.innerHTML = item.payments.map(p => `
+                    <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200/70 text-xs">
+                        <div>
+                            <p class="font-bold text-slate-800">${formatRupiah(p.amount)} <span class="font-normal text-slate-500">(${p.method})</span></p>
+                            <p class="text-[11px] text-slate-500">${formatTanggal(p.date)}${p.note ? ' • ' + p.note : ''}</p>
+                        </div>
+                        ${isAdminMode ? `
+                            <button onclick="deletePaymentRecord('${item.id}', '${p.id}', '${entityType}')" class="p-1.5 text-rose-500 hover:bg-rose-100 rounded-lg transition" title="Hapus Transaksi Ini">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                `).join('');
+            }
+
+            openModal('modal-payment');
+            lucide.createIcons();
+        };
+
+        window.fillRemainingAmount = function() {
+            const isAlumni = activePaymentEntityType === 'alumni';
+            const list = isAlumni ? appState.alumni : appState.santri;
+            const item = list.find(x => x.id === activePaymentEntityId);
+            if (!item) return;
+            const target = isAlumni ? Number(item.target || 0) : Number(appState.settings.nominalIuran);
+            const remain = Math.max(0, target - getSantriTotalPaid(item));
+            document.getElementById('pay-amount').value = remain;
+        };
+
+        window.submitPayment = async function(e) {
+            e.preventDefault();
+            if (!isAdminMode) return;
+            const entityId = document.getElementById('pay-santri-id').value;
+            const entityType = document.getElementById('pay-entity-type').value;
+            const amount = Number(document.getElementById('pay-amount').value);
+            const date = document.getElementById('pay-date').value;
+            const method = document.getElementById('pay-method').value;
+            const note = document.getElementById('pay-note').value.trim();
+
+            if (amount <= 0) {
+                showToast('Nominal pembayaran tidak valid', 'error');
+                return;
+            }
+
+            const isAlumni = entityType === 'alumni';
+            const list = isAlumni ? appState.alumni : appState.santri;
+            const item = list.find(x => x.id === entityId);
+            if (!item) return;
+
+            const updatedPayments = [...(item.payments || []), {
+                id: 'p_' + Date.now(),
+                amount,
+                date,
+                method,
+                note
+            }];
+
+            if (isAlumni) await persistAlumni({ ...item, payments: updatedPayments });
+            else await persistSantri({ ...item, payments: updatedPayments });
+
+            showToast(`Pembayaran ${formatRupiah(amount)} berhasil dicatat`);
+            openPaymentModal(entityId, entityType);
+        };
+
+        window.deletePaymentRecord = function(entityId, paymentId, entityType = 'santri') {
+            if (!isAdminMode) return;
+            showConfirm(
+                'Hapus Riwayat Pembayaran?',
+                'Nominal pembayaran ini akan dihapus dan sisa tagihan akan dihitung ulang.',
+                async () => {
+                    const isAlumni = entityType === 'alumni';
+                    const list = isAlumni ? appState.alumni : appState.santri;
+                    const item = list.find(x => x.id === entityId);
+                    if (item && item.payments) {
+                        const updatedPayments = item.payments.filter(p => p.id !== paymentId);
+                        if (isAlumni) await persistAlumni({ ...item, payments: updatedPayments });
+                        else await persistSantri({ ...item, payments: updatedPayments });
+                        openPaymentModal(entityId, entityType);
+                        showToast('Riwayat pembayaran dihapus', 'info');
+                    }
+                }
+            );
+        };
+
+        window.openReceiptModal = function(entityId, entityType = 'santri') {
+            const isAlumni = entityType === 'alumni';
+            const list = isAlumni ? appState.alumni : appState.santri;
+            const item = list.find(x => x.id === entityId);
+            if (!item) return;
+
+            const target = isAlumni ? Number(item.target || 0) : Number(appState.settings.nominalIuran);
+            const paid = getSantriTotalPaid(item);
+            const remain = target > 0 ? Math.max(0, target - paid) : 0;
+
+            document.getElementById('rec-event-name').textContent = appState.settings.eventName || DEFAULT_EVENT_NAME;
+            document.getElementById('rec-no').textContent = `#INV-${item.id.slice(-4).toUpperCase()}`;
+            document.getElementById('rec-date').textContent = formatTanggal(new Date().toISOString().split('T')[0]);
+
+            document.getElementById('rec-person-label').textContent = isAlumni ? 'Nama Alumni' : 'Nama Santri';
+            document.getElementById('rec-santri').textContent = item.nama;
+            document.getElementById('rec-group-label').textContent = isAlumni ? 'Wilayah Alumni' : 'Kelas / Blok';
+            document.getElementById('rec-kelas').textContent = isAlumni ? item.region : `${item.kelas}${item.blok ? ' (' + item.blok + ')' : ''}`;
+            document.getElementById('rec-wali').textContent = isAlumni ? (item.note || '-') : (item.wali || '-');
+
+            const targetRow = document.getElementById('rec-target-row');
+            const remainRow = document.getElementById('rec-remain-row');
+            if (isAlumni && target === 0) {
+                targetRow.classList.add('hidden');
+                remainRow.classList.add('hidden');
+            } else {
+                targetRow.classList.remove('hidden');
+                remainRow.classList.remove('hidden');
+                document.getElementById('rec-target').textContent = formatRupiah(target);
+                document.getElementById('rec-remain').textContent = formatRupiah(remain);
+            }
+
+            document.getElementById('rec-paid').textContent = formatRupiah(paid);
+            document.getElementById('rec-treasurer').textContent = appState.settings.treasurerName || 'Panitia Haflah';
+
+            const badge = document.getElementById('rec-status-badge');
+            if (target > 0 && paid >= target) {
+                badge.textContent = 'LUNAS';
+                badge.className = 'inline-block mt-0.5 px-2.5 py-0.5 rounded-md text-xs font-extrabold tracking-wide bg-emerald-100 text-emerald-800';
+            } else if (target === 0 && paid > 0) {
+                badge.textContent = 'DITERIMA / SAH';
+                badge.className = 'inline-block mt-0.5 px-2.5 py-0.5 rounded-md text-xs font-extrabold tracking-wide bg-emerald-100 text-emerald-800';
+            } else if (paid > 0) {
+                badge.textContent = 'CICILAN / BELUM LUNAS';
+                badge.className = 'inline-block mt-0.5 px-2.5 py-0.5 rounded-md text-xs font-extrabold tracking-wide bg-amber-100 text-amber-800';
+            } else {
+                badge.textContent = 'BELUM BAYAR';
+                badge.className = 'inline-block mt-0.5 px-2.5 py-0.5 rounded-md text-xs font-extrabold tracking-wide bg-rose-100 text-rose-700';
+            }
+
+            document.getElementById('rec-wa-btn').onclick = () => sendWhatsApp(item.id, entityType);
+            openModal('modal-receipt');
+        };
+
+        window.sendWhatsApp = function(entityId, entityType = 'santri') {
+            const isAlumni = entityType === 'alumni';
+            const list = isAlumni ? appState.alumni : appState.santri;
+            const item = list.find(x => x.id === entityId);
+            if (!item) return;
+
+            const waNum = formatWhatsAppNumber(item.wa);
+            if (!waNum) {
+                showToast('Nomor WhatsApp belum diisi.', 'error');
+                return;
+            }
+
+            const eventName = appState.settings.eventName || DEFAULT_EVENT_NAME;
+            const target = isAlumni ? Number(item.target || 0) : Number(appState.settings.nominalIuran);
+            const paid = getSantriTotalPaid(item);
+            const remain = target > 0 ? Math.max(0, target - paid) : 0;
+
+            let message = '';
+            if (isAlumni) {
+                message = `Assalamu'alaikum Wr. Wb.\nYth. *${item.nama}* (${item.region}),\n\nTerima kasih atas partisipasi iuran/sumbangan untuk acara *${eventName}*:\n\n• *Total Masuk:* ${formatRupiah(paid)}\n${target > 0 ? `• *Sisa Target:* ${formatRupiah(remain)}\n` : ''}• *Status:* ${paid > 0 ? '✅ DITERIMA' : '❗ BELUM MASUK'}\n\nJazakumullahu khairan katsiran.\n_${appState.settings.treasurerName}_`;
+            } else {
+                const status = getSantriStatus(item);
+                const statusText = status === 'LUNAS' ? '✅ LUNAS' : (status === 'CICILAN' ? '⏳ CICILAN (BELUM LUNAS)' : '❗ BELUM BAYAR');
+                message = `Assalamu'alaikum Wr. Wb.\nYth. Wali Santri *${item.nama}*,\n\nBerikut informasi administrasi iuran acara *${eventName}*:\n\n• *Nama Santri:* ${item.nama}\n• *Kelas:* ${item.kelas}${item.blok ? ` (${item.blok})` : ''}\n• *Total Iuran:* ${formatRupiah(target)}\n• *Sudah Dibayar:* ${formatRupiah(paid)}\n• *Sisa Kekurangan:* ${formatRupiah(remain)}\n• *Status:* ${statusText}\n\nJazakumullahu khairan katsiran.\n_${appState.settings.treasurerName}_`;
+            }
+
+            window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(message)}`, '_blank');
+        };
+
+        // =========================================================================
+        // KAS KELUAR PANITIA
+        // =========================================================================
+        window.openExpenseModal = function() {
+            if (!isAdminMode) return;
+            document.getElementById('exp-title').value = '';
+            document.getElementById('exp-amount').value = '';
+            document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+            openModal('modal-expense');
+        };
+
+        window.saveExpense = async function(e) {
+            e.preventDefault();
+            if (!isAdminMode) return;
+            const title = document.getElementById('exp-title').value.trim();
+            const amount = Number(document.getElementById('exp-amount').value);
+            const date = document.getElementById('exp-date').value;
+            const category = document.getElementById('exp-category').value;
+
+            if (!title || amount <= 0) {
+                showToast('Lengkapi uraian dan nominal pengeluaran', 'error');
+                return;
+            }
+
+            closeModal('modal-expense');
+            await persistExpense({
+                id: 'ex_' + Date.now(),
+                title,
+                amount,
+                date,
+                category,
+                createdAt: Date.now()
+            });
+            showToast('Kas keluar berhasil dicatat');
+        };
+
+        window.deleteExpense = function(id) {
+            if (!isAdminMode) return;
+            const ex = appState.expenses.find(item => item.id === id);
+            if (!ex) return;
+            showConfirm(
+                'Hapus Kas Keluar?',
+                `Pengeluaran "${ex.title}" sebesar ${formatRupiah(ex.amount)} akan dihapus.`,
+                async () => {
+                    await removeExpenseFromStore(id);
+                    showToast('Kas keluar dihapus', 'info');
+                }
+            );
+        };
+
+        function renderExpenses() {
+            const totalKeluar = appState.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+            document.getElementById('exp-total-display').textContent = formatRupiah(totalKeluar);
+
+            const container = document.getElementById('expense-list-container');
+            if (appState.expenses.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80">
+                        <div class="w-12 h-12 rounded-full bg-orange-50 text-orange-400 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="wallet" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">Belum ada catatan kas keluar</p>
+                        <p class="text-xs text-slate-400 mt-1">Bendahara dapat mencatat pengeluaran panitia pada menu ini.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = appState.expenses.map(ex => `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-orange-50 text-orange-700">${ex.category || 'Umum'}</span>
+                        <h4 class="font-bold text-slate-800 text-sm mt-1">${ex.title}</h4>
+                        <p class="text-xs text-slate-400 mt-0.5">${formatTanggal(ex.date)}</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm font-bold text-orange-600">-${formatRupiah(ex.amount)}</span>
+                        ${isAdminMode ? `
+                            <button onclick="deleteExpense('${ex.id}')" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition" title="Hapus">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // EKSPOR CSV, BACKUP / RESTORE JSON & RESET
+        // =========================================================================
+        window.exportToCSV = function(type = 'santri') {
+            if (type === 'alumni') {
+                let csv = 'No,Nama Alumni,Wilayah Alumni,No WA,Keterangan,Target Iuran,Sudah Dibayar\n';
+                appState.alumni.forEach((a, idx) => {
+                    const paid = getSantriTotalPaid(a);
+                    const row = [
+                        idx + 1,
+                        `"${a.nama.replace(/"/g, '""')}"`,
+                        `"${(a.region || '').replace(/"/g, '""')}"`,
+                        `"${a.wa || ''}"`,
+                        `"${(a.note || '').replace(/"/g, '""')}"`,
+                        Number(a.target || 0),
+                        paid
+                    ];
+                    csv += row.join(',') + '\n';
+                });
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `Laporan_Iuran_Alumni_${new Date().toISOString().split('T')[0]}.csv`;
+                link.click();
+                URL.revokeObjectURL(url);
+                showToast('File CSV Alumni berhasil diunduh');
+                return;
+            }
+
+            const target = Number(appState.settings.nominalIuran);
+            let csv = 'No,Nama Santri,Kelas,Blok/Wilayah,Catatan/Wali,No WA,Target Iuran,Sudah Dibayar,Sisa Kekurangan,Status\n';
+
+            appState.santri.forEach((s, idx) => {
+                const paid = getSantriTotalPaid(s);
+                const remain = Math.max(0, target - paid);
+                const status = getSantriStatus(s);
+                const row = [
+                    idx + 1,
+                    `"${s.nama.replace(/"/g, '""')}"`,
+                    `"${(s.kelas || '').replace(/"/g, '""')}"`,
+                    `"${(s.blok || '').replace(/"/g, '""')}"`,
+                    `"${(s.wali || '').replace(/"/g, '""')}"`,
+                    `"${s.wa || ''}"`,
+                    target,
+                    paid,
+                    remain,
+                    status
+                ];
+                csv += row.join(',') + '\n';
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Laporan_Iuran_Santri_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('File CSV Santri berhasil diunduh');
+        };
+
+        window.backupJSON = function() {
+            const payload = JSON.stringify(appState, null, 2);
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Backup_Kas_Haflah_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON berhasil diunduh');
+        };
+
+        window.restoreJSON = function(event) {
+            if (!isAdminMode) return;
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.santri)) {
+                        showToast('Format file backup JSON tidak sesuai', 'error');
+                        return;
+                    }
+                    await replaceEntireDataset({
+                        settings: {
+                            eventBudget: DEFAULT_EVENT_BUDGET,
+                            ...appState.settings,
+                            ...(parsed.settings || {})
+                        },
+                        santri: parsed.santri,
+                        alumni: Array.isArray(parsed.alumni) ? parsed.alumni : [],
+                        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+                    });
+                    showToast('Data berhasil dipulihkan dari file JSON');
+                } catch (_) {
+                    showToast('Gagal membaca file JSON', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        };
+
+        window.confirmClearAllData = function() {
+            if (!isAdminMode) return;
+            showConfirm(
+                'Kosongkan Semua Data?',
+                'Seluruh data santri, alumni, riwayat pembayaran, dan pengeluaran akan dihapus agar Anda bisa mulai dari nol.',
+                async () => {
+                    await replaceEntireDataset({
+                        settings: appState.settings,
+                        santri: [],
+                        alumni: [],
+                        expenses: []
+                    });
+                    showToast('Semua data berhasil dikosongkan', 'info');
+                }
+            );
+        };
+
+        window.confirmLoadDummyData = function() {
+            if (!isAdminMode) return;
+            showConfirm(
+                'Muat Ulang Data 84 Santri?',
+                'Data saat ini akan diganti dengan daftar 84 santri serta catatan pembayaran 05-12-2026.',
+                async () => {
+                    const dummy = getDefaultDummyData();
+                    dummy.settings.adminPin = appState.settings.adminPin || '123456';
+                    dummy.settings.eventBudget = Number(appState.settings.eventBudget) || DEFAULT_EVENT_BUDGET;
+                    await replaceEntireDataset(dummy);
+                    showToast('Data 84 santri & catatan pembayaran berhasil dimuat');
+                }
+            );
+        };
+
+        // =========================================================================
+        // INISIALISASI APLIKASI
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            setupPWASupport();
+            applyRoleUI();
+            await initAppStorage();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
